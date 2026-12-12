@@ -362,9 +362,9 @@
 
       // Redirect to rider tracking page.
       setTimeout(() => {
-        window.location.href =
-          `../rider/track.html?${params.toString()}`;
-      }, 1800);
+  window.location.href =
+    `../rider-ride-tracking.html?${params.toString()}`;
+}, 1800);
 
     } catch (error) {
       console.error("BOOKING ERROR:", error);
