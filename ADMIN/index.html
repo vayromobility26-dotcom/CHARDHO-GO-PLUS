@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CHARDHO GO+ | Admin Panel</title>
 
-  <link rel="stylesheet" href="css/admin.css">
+  <!-- Correct CSS path -->
+  <link rel="stylesheet" href="./CSS/admin.css">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase-config.js"></script>
@@ -77,7 +78,7 @@
       showError(message);
 
       setTimeout(function () {
-        window.location.replace("login.html");
+        window.location.replace("./login.html");
       }, 1500);
     }
 
@@ -101,7 +102,6 @@
         config.publishableKey
       );
 
-      // Make client available to app.js and data.js
       window.supabaseClient = supabaseClient;
 
       // 4. Check login session
@@ -160,22 +160,22 @@
       document.getElementById("adminApp").style.display = "grid";
       checking.style.display = "none";
 
-      // 7. Load data.js first
+      // 7. Load data.js (uppercase JS folder)
       const dataScript = document.createElement("script");
-      dataScript.src = "js/data.js";
+      dataScript.src = "./JS/data.js";
 
       dataScript.onload = function () {
 
         // 8. Load app.js after data.js
         const appScript = document.createElement("script");
-        appScript.src = "js/app.js";
+        appScript.src = "./JS/app.js";
 
         appScript.onload = function () {
           console.log("CHARDHO GO+ Admin scripts loaded.");
         };
 
         appScript.onerror = function () {
-          showError("Unable to load ADMIN/js/app.js. Check file path.");
+          showError("Unable to load ADMIN/JS/app.js. Check file path.");
         };
 
         document.body.appendChild(appScript);
