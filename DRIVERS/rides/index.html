@@ -1,3 +1,113 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rides | CHARDHO GO+ Driver</title><link rel="stylesheet" href="../css/driver.css"><link rel="stylesheet" href="../css/responsive.css"></head><body><nav class="side"><div class="logo">CHARDHO <span style="color:var(--brand)">GO+</span></div><a href="../dashboard/index.html" class="">&#127968; Home</a><a href="../rides/index.html" class="on">&#128663; Rides</a><a href="../earnings/index.html" class="">&#128176; Earnings</a><a href="../profile/index.html" class="">&#128100; Profile</a></nav><main class="main"><div class="top"><div><h2>Rides</h2><small style="color:var(--muted)" id="hello"></small></div><div class="tools"><div class="sw" id="online"><span id="onlbl">Offline</span><div class="k"></div></div><button class="ibtn" id="bell" aria-label="Notifications">&#128276;<i id="ncount">0</i></button><button class="sosb" id="sosBtn">&#128680; <span>SOS</span></button></div></div>
-<div class="panel" id="npanel"><h3>Notifications</h3><ul id="nlist"></ul></div>
-<div class="modal" id="sosModal"><div class="card"><h3>&#128680; Emergency SOS</h3><p style="margin-bottom:16px">Send your live location to CHARDHO GO+ support and your emergency contact. Support: <b>1800-000-0000</b></p><div class="row"><button class="btn bad" id="sosSend">Send SOS</button><button class="btn ghost" id="sosClose">Cancel</button></div></div></div><div class="tabs"><button class="on" data-t="act">Active ride</button><button data-t="his">Ride history</button><button data-t="rev">Ratings &amp; reviews</button></div><div id="v"></div></main><script src="../js/rides.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rides | CHARDHO GO+ Driver</title>
+
+  <link rel="stylesheet" href="../css/driver.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+
+  <nav class="side">
+    <div class="logo">
+      CHARDHO <span style="color:var(--brand)">GO+</span>
+    </div>
+
+    <a href="../dashboard/index.html">
+      &#127968; Home
+    </a>
+
+    <a href="../rides/index.html" class="on">
+      &#128663; Rides
+    </a>
+
+    <a href="../earnings/index.html">
+      &#128176; Earnings
+    </a>
+
+    <a href="../profile/index.html">
+      &#128100; Profile
+    </a>
+  </nav>
+
+  <main class="main">
+
+    <div class="top">
+      <div>
+        <h2>Rides</h2>
+        <small style="color:var(--muted)" id="hello"></small>
+      </div>
+
+      <div class="tools">
+
+        <div class="sw" id="online">
+          <span id="onlbl">Offline</span>
+          <div class="k"></div>
+        </div>
+
+        <button class="ibtn" id="bell" aria-label="Notifications">
+          &#128276;
+          <i id="ncount">0</i>
+        </button>
+
+        <button class="sosb" id="sosBtn">
+          &#128680; <span>SOS</span>
+        </button>
+
+      </div>
+    </div>
+
+    <div class="panel" id="npanel">
+      <h3>Notifications</h3>
+      <ul id="nlist"></ul>
+    </div>
+
+    <div class="modal" id="sosModal">
+      <div class="card">
+
+        <h3>&#128680; Emergency SOS</h3>
+
+        <p style="margin-bottom:16px">
+          Send your live location to CHARDHO GO+ support and your
+          emergency contact.
+          Support: <b>1800-000-0000</b>
+        </p>
+
+        <div class="row">
+          <button class="btn bad" id="sosSend">
+            Send SOS
+          </button>
+
+          <button class="btn ghost" id="sosClose">
+            Cancel
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="on" data-t="act">Active ride</button>
+      <button data-t="his">Ride history</button>
+      <button data-t="rev">Ratings &amp; reviews</button>
+    </div>
+
+    <div id="v"></div>
+
+  </main>
+
+  <!-- Supabase Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Existing Supabase Configuration -->
+  <script src="../../js/supabase-config.js"></script>
+
+  <!-- Rides Page JavaScript -->
+  <script src="../js/rides.js"></script>
+
+</body>
+</html>
