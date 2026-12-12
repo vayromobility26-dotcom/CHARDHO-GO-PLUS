@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHARDHO GO+ | Admin Panel</title>
+
+  <link rel="stylesheet" href="css/admin.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-config.js"></script>
+</head>
+
+<body>
+
+  <div id="checking">
+    Verifying Admin Access...
+  </div>
+
+  <div class="app" id="adminApp" style="display:none;">
+
+    <aside id="side" class="side">
+      <div class="brand">
+        <span class="logo">C</span>
+        <div>
+          <b>CHARDHO GO+</b>
+          <small>Admin Panel</small>
+        </div>
+      </div>
+
+      <nav id="nav"></nav>
+
+      <div class="side-foot">
+        <b>Authorized Admin</b>
+        <small id="adminEmail"></small>
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim"></div>
+
+    <div class="main">
+
+      <header class="top">
+        <button id="menu" class="icon-btn" type="button">☰</button>
+        <h1 id="title">Dashboard</h1>
+        <span class="grow"></span>
+        <span class="who" id="who"></span>
+        <button id="logoutBtn" type="button" class="btn">
+          Logout
+        </button>
+      </header>
+
+      <main id="view">
+        <p>Loading dashboard...</p>
+      </main>
+
+    </div>
+  </div>
+
+  <dialog id="dlg"></dialog>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+  (async function () {
+    "use strict";
+
+    const checking = document.getElementById("checking");
+
+    function showError(message) {
+      checking.style.display = "flex";
+      checking.textContent = message;
+      checking.style.color = "#ffb30f";
+    }
+
+    function denyAccess(message) {
+      showError(message);
+
+      setTimeout(function () {
+        window.location.replace("login.html");
+      }, 1500);
+    }
+
+    try {
+
+      // 1. Check Supabase configuration
+      const config = window.CHARDHO_SUPABASE_CONFIG;
+
+      if (!config || !config.url || !config.publishableKey) {
+        throw new Error("Supabase configuration missing.");
+      }
+
+      // 2. Check Supabase library
+      if (!window.supabase || !window.supabase.createClient) {
+        throw new Error("Supabase library failed to load.");
+      }
+
+      // 3. Create Supabase client
+      const supabaseClient = window.supabase.createClient(
+        config.url,
+        config.publishableKey
+      );
+
+      // Make client available to app.js and data.js
+      window.supabaseClient = supabaseClient;
+
+      // 4. Check login session
+      const {
+        data: sessionData,
+        error: sessionError
+      } = await supabaseClient.auth.getSession();
+
+      if (sessionError) {
+        throw sessionError;
+      }
+
+      const user = sessionData.session
+        ? sessionData.session.user
+        : null;
+
+      if (!user) {
+        denyAccess("Please login as admin. Redirecting...");
+        return;
+      }
+
+      // 5. Verify admin_users table
+      const {
+        data: admin,
+        error: adminError
+      } = await supabaseClient
+        .from("admin_users")
+        .select("user_id, role, is_active")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (adminError) {
+        throw new Error(
+          "Admin verification failed: " + adminError.message
+        );
+      }
+
+      if (
+        !admin ||
+        admin.role !== "admin" ||
+        admin.is_active !== true
+      ) {
+        await supabaseClient.auth.signOut();
+
+        denyAccess("Unauthorized admin account. Redirecting...");
+        return;
+      }
+
+      // 6. Show admin dashboard
+      document.getElementById("adminEmail").textContent =
+        user.email || "";
+
+      document.getElementById("who").textContent =
+        user.email || "Admin";
+
+      document.getElementById("adminApp").style.display = "grid";
+      checking.style.display = "none";
+
+      // 7. Load data.js first
+      const dataScript = document.createElement("script");
+      dataScript.src = "js/data.js";
+
+      dataScript.onload = function () {
+
+        // 8. Load app.js after data.js
+        const appScript = document.createElement("script");
+        appScript.src = "js/app.js";
+
+        appScript.onload = function () {
+          console.log("CHARDHO GO+ Admin scripts loaded.");
+        };
+
+        appScript.onerror = function () {
+          showError("Unable to load ADMIN/js/app.js. Check file path.");
+        };
+
+        document.body.appendChild(appScript);
+      };
+
+      dataScript.onerror = function () {
+        showError("Unable to load ADMIN/js/data.js. Check file path.");
+      };
+
+      document.body.appendChild(dataScript);
+
+    } catch (error) {
+
+      console.error("Admin Dashboard Error:", error);
+
+      showError(
+        error.message || "Unable to verify admin access."
+      );
+    }
+
+  })();
+  </script>
+
+</body>
+</html>

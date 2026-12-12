@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Driver Login | CHARDHO GO+</title>
+
+  <link rel="stylesheet" href="../css/driver.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+
+  <div class="auth">
+    <div class="card">
+
+      <div class="logo">
+        CHARDHO <span>GO+</span> Driver
+      </div>
+
+      <p class="sub">
+        Welcome back! Login to your Driver Account.
+      </p>
+
+      <form id="loginForm">
+
+        <label>
+          Email Address
+          <input
+            id="email"
+            type="email"
+            placeholder="Enter your Gmail address"
+            autocomplete="email"
+            required
+          >
+        </label>
+
+        <label>
+          Password
+          <input
+            id="password"
+            type="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+        </label>
+
+        <p style="text-align:right;margin:10px 0 16px">
+          <a href="#" id="forgotPassword"
+             style="color:var(--brand)">
+            Forgot Password?
+          </a>
+        </p>
+
+        <div class="err" id="err"></div>
+
+        <button type="submit" class="btn full" id="loginBtn">
+          Login
+        </button>
+
+      </form>
+
+      <p style="margin-top:18px;text-align:center">
+        New driver?
+        <a href="../registration/index.html"
+           style="color:var(--brand);font-weight:600">
+          Create Account
+        </a>
+      </p>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/login.js"></script>
+
+</body>
+</html>

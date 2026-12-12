@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driver Registration | CHARDHO GO+ Driver</title>
+
+  <link rel="stylesheet" href="../css/driver.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+  <div class="auth">
+    <div class="card">
+
+      <div class="logo">CHARDHO <span>GO+</span> Driver</div>
+
+      <p class="sub">
+        Join CHARDHO GO+ and start earning with bike, auto or cab rides.
+      </p>
+
+      <!-- Registration steps -->
+      <div class="steps">
+        <i class="on"></i>
+        <i></i>
+        <i></i>
+      </div>
+
+      <form id="f" novalidate>
+
+        <!-- STEP 1: Personal details -->
+        <div class="stp" data-s="0">
+
+          <label>
+            Full name
+            <input id="name" type="text" placeholder="Enter your full name" required>
+          </label>
+
+          <label>
+            Mobile number
+            <input id="phone" type="tel" inputmode="numeric"
+              maxlength="10" placeholder="10-digit mobile number" required>
+          </label>
+
+          <label>
+            Email
+            <input id="email" type="email"
+              placeholder="Enter your email address" required>
+          </label>
+
+          <label>
+            Password
+            <input id="password" type="password" minlength="6"
+              placeholder="Create a password" required>
+          </label>
+
+          <label>
+            City
+            <input id="city" type="text" value="Hindupur" required>
+          </label>
+
+        </div>
+
+        <!-- STEP 2: Vehicle details -->
+        <div class="stp" data-s="1" hidden>
+
+          <p style="font-weight:600;margin-bottom:10px">
+            Choose your vehicle
+          </p>
+
+          <div class="vtypes" id="vt">
+            <div data-v="Bike">
+              <span>&#127949;</span> Bike
+            </div>
+
+            <div data-v="Auto">
+              <span>&#128762;</span> Auto
+            </div>
+
+            <div data-v="Cab">
+              <span>&#128661;</span> Cab
+            </div>
+          </div>
+
+          <label>
+            Registration number
+            <input id="vno" type="text"
+              placeholder="AP 02 AB 1234" required>
+          </label>
+
+          <label>
+            Model &amp; year
+            <input id="vmodel" type="text"
+              placeholder="e.g. Honda Shine 2021" required>
+          </label>
+
+        </div>
+
+        <!-- STEP 3: KYC documents -->
+        <div class="stp" data-s="2" hidden>
+
+          <p style="font-weight:600;margin-bottom:10px">
+            KYC &amp; documents
+          </p>
+
+          <p style="font-size:13px;margin-bottom:15px">
+            Upload clear photos or PDF files of your documents.
+          </p>
+
+          <label>
+            Aadhaar card
+            <input type="file" id="aadhaar"
+              data-doc="aadhaar" accept="image/*,.pdf" required>
+          </label>
+
+          <label>
+            Driving licence
+            <input type="file" id="licence"
+              data-doc="driving_license" accept="image/*,.pdf" required>
+          </label>
+
+          <label>
+            RC book
+            <input type="file" id="rc"
+              data-doc="vehicle_rc" accept="image/*,.pdf" required>
+          </label>
+
+          <label>
+            Vehicle insurance
+            <input type="file" id="insurance"
+              data-doc="vehicle_insurance" accept="image/*,.pdf" required>
+          </label>
+
+          <label>
+            Profile selfie
+            <input type="file" id="selfie"
+              data-doc="profile_photo" accept="image/*" required>
+          </label>
+
+          <p style="font-size:12px;margin-top:10px">
+            Your documents will be securely submitted for verification.
+          </p>
+
+        </div>
+
+        <!-- Error and navigation -->
+        <div class="err" id="err" role="alert"></div>
+
+        <div class="row">
+          <button type="button" class="btn ghost" id="back">
+            Back
+          </button>
+
+          <button type="button" class="btn" id="next">
+            Next
+          </button>
+        </div>
+
+      </form>
+
+      <p style="margin-top:18px;text-align:center">
+        Already registered?
+        <a href="../login/index.html"
+          style="color:var(--brand);font-weight:600">
+          Login
+        </a>
+      </p>
+
+    </div>
+  </div>
+
+  <!-- Supabase library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Registration logic -->
+  <script src="../js/registration.js"></script>
+
+</body>
+</html>

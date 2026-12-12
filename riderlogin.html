@@ -1,0 +1,834 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHARDHO GO+ | Rider Login</title>
+
+  <style>
+    :root {
+      --navy: #101b35;
+      --gold: #e0ad42;
+      --gold-dark: #c58d25;
+      --text: #172033;
+      --muted: #687386;
+      --line: #e3e8f0;
+      --surface: #ffffff;
+      --danger: #b42318;
+      --success: #16794b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(224,173,66,.15), transparent 28%),
+        linear-gradient(135deg, #eef1f7, #f8f9fc);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .shell { width: min(100%, 440px); }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      background: var(--navy);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 22px;
+      box-shadow: 0 10px 24px rgba(16,27,53,.18);
+    }
+
+    .brand h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 25px;
+      letter-spacing: .4px;
+    }
+
+    .brand p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(220,226,236,.9);
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: 0 20px 55px rgba(22,34,58,.10);
+    }
+
+    .heading h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 23px;
+    }
+
+    .heading p {
+      margin: 7px 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .field { margin: 15px 0; }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #344054;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 13px 14px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      background: #fff;
+      transition: .18s;
+    }
+
+    input:focus {
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px rgba(224,173,66,.17);
+    }
+
+    .primary {
+      width: 100%;
+      border: 0;
+      border-radius: 11px;
+      padding: 14px;
+      margin-top: 8px;
+      background: var(--gold);
+      color: #1d2432;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .18s;
+    }
+
+    .primary:hover {
+      background: #edbd5a;
+      transform: translateY(-1px);
+    }
+
+    .primary:disabled {
+      opacity: .65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .links {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 17px;
+      flex-wrap: wrap;
+    }
+
+    .link {
+      border: 0;
+      padding: 0;
+      background: none;
+      color: #344d7b;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .link:hover { text-decoration: underline; }
+
+    .message {
+      display: none;
+      margin-top: 16px;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.show { display: block; }
+
+    .message.error {
+      background: #fff1f0;
+      color: var(--danger);
+      border: 1px solid #ffd2cc;
+    }
+
+    .message.success {
+      background: #ecfdf3;
+      color: var(--success);
+      border: 1px solid #b7ebc9;
+    }
+
+    .hidden { display: none !important; }
+
+    .foot {
+      text-align: center;
+      color: #8a93a3;
+      font-size: 11px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 16px; }
+      .card {
+        padding: 23px 20px;
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="shell">
+
+    <header class="brand">
+      <div class="logo">GO+</div>
+      <h1>CHARDHO GO+</h1>
+      <p>Safe rides. Simple booking.</p>
+    </header>
+
+    <section class="card" aria-live="polite">
+
+      <div class="heading">
+        <h2 id="formTitle">Rider Login</h2>
+        <p id="formSubtitle">
+          Sign in with your Gmail address and password.
+        </p>
+      </div>
+
+      <form id="authForm">
+
+        <div class="field hidden" id="nameField">
+          <label for="fullName">Full Name</label>
+          <input
+            id="fullName"
+            type="text"
+            autocomplete="name"
+            placeholder="Enter your full name"
+          />
+        </div>
+
+        <div class="field hidden" id="mobileField">
+          <label for="mobileNumber">Mobile Number</label>
+          <input
+            id="mobileNumber"
+            type="tel"
+            inputmode="numeric"
+            maxlength="10"
+            pattern="[6-9][0-9]{9}"
+            placeholder="Enter 10-digit mobile number"
+          />
+        </div>
+
+        <div class="field" id="emailField">
+          <label for="email">Gmail / Email Address</label>
+          <input
+            id="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="example@gmail.com"
+          />
+        </div>
+
+        <div class="field">
+          <label for="password" id="passwordLabel">Password</label>
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            minlength="8"
+            placeholder="Enter your password"
+          />
+        </div>
+
+        <button class="primary" id="submitBtn" type="submit">
+          Login
+        </button>
+
+      </form>
+
+      <div class="links" id="linksRow">
+        <button class="link" id="forgotBtn" type="button">
+          Forgot password?
+        </button>
+
+        <button class="link" id="toggleBtn" type="button">
+          Create new account
+        </button>
+      </div>
+
+      <div class="message" id="message" role="status"></div>
+
+    </section>
+
+    <p class="foot">CHARDHO GO+ · Rider account</p>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // Supabase configuration
+    const SUPABASE_URL =
+      "https://rrasauysnqgkktdctdrb.supabase.co";
+
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_yV_98zoGmCj51BebHYGDVg_27ot9XHX";
+
+    // Existing customer home/dashboard destination
+    const CUSTOMER_DASHBOARD_URL = "./index.html";
+
+    const $ = (id) => document.getElementById(id);
+
+    const messageBox = $("message");
+    const authForm = $("authForm");
+
+    const nameField = $("nameField");
+    const mobileField = $("mobileField");
+    const emailField = $("emailField");
+    const linksRow = $("linksRow");
+
+    const fullNameInput = $("fullName");
+    const mobileInput = $("mobileNumber");
+    const emailInput = $("email");
+    const passwordInput = $("password");
+
+    const passwordLabel = $("passwordLabel");
+
+    const submitBtn = $("submitBtn");
+    const title = $("formTitle");
+    const subtitle = $("formSubtitle");
+
+    const toggleBtn = $("toggleBtn");
+    const forgotBtn = $("forgotBtn");
+
+    let isRegisterMode = false;
+    let isRecoveryMode = false;
+    let isCompletingProfile = false;
+
+    let supabaseClient = null;
+
+    function showMessage(text, type) {
+      messageBox.textContent = text;
+      messageBox.className = "message show " + type;
+    }
+
+    function clearMessage() {
+      messageBox.textContent = "";
+      messageBox.className = "message";
+    }
+
+    function getClient() {
+      if (supabaseClient) return supabaseClient;
+
+      if (!window.supabase || !window.supabase.createClient) {
+        throw new Error(
+          "Supabase library did not load. Check your internet connection."
+        );
+      }
+
+      supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY,
+        {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        }
+      );
+
+      return supabaseClient;
+    }
+
+    function buttonLabel() {
+      if (isRecoveryMode) return "Update Password";
+      if (isCompletingProfile) return "Complete Profile";
+      return isRegisterMode ? "Create Account" : "Login";
+    }
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      submitBtn.textContent = loading
+        ? "Please wait..."
+        : buttonLabel();
+    }
+
+    function updateMode() {
+      isCompletingProfile = false;
+
+      nameField.classList.toggle("hidden", !isRegisterMode);
+      mobileField.classList.toggle("hidden", !isRegisterMode);
+
+      fullNameInput.required = isRegisterMode;
+      mobileInput.required = isRegisterMode;
+
+      emailField.classList.remove("hidden");
+      emailInput.required = true;
+
+      linksRow.classList.remove("hidden");
+
+      passwordInput.autocomplete = isRegisterMode
+        ? "new-password"
+        : "current-password";
+
+      passwordLabel.textContent = "Password";
+      passwordInput.placeholder = "Enter your password";
+
+      title.textContent = isRegisterMode
+        ? "Create Rider Account"
+        : "Rider Login";
+
+      subtitle.textContent = isRegisterMode
+        ? "Register with your name, mobile number and email."
+        : "Sign in with your Gmail address and password.";
+
+      toggleBtn.textContent = isRegisterMode
+        ? "Already have an account? Login"
+        : "Create new account";
+
+      forgotBtn.classList.toggle("hidden", isRegisterMode);
+
+      clearMessage();
+      setLoading(false);
+    }
+
+    function enterProfileCompletionMode(user) {
+      isCompletingProfile = true;
+      isRegisterMode = false;
+
+      nameField.classList.remove("hidden");
+      mobileField.classList.remove("hidden");
+
+      fullNameInput.required = true;
+      mobileInput.required = true;
+
+      fullNameInput.value =
+        user.user_metadata?.full_name || "";
+
+      mobileInput.value =
+        user.user_metadata?.mobile_number || "";
+
+      emailField.classList.add("hidden");
+      emailInput.required = false;
+
+      linksRow.classList.add("hidden");
+
+      title.textContent = "Complete Your Profile";
+      subtitle.textContent =
+        "Enter your name and mobile number to continue.";
+
+      submitBtn.textContent = buttonLabel();
+    }
+
+    function enterRecoveryMode() {
+      isRecoveryMode = true;
+      isRegisterMode = false;
+      isCompletingProfile = false;
+
+      nameField.classList.add("hidden");
+      mobileField.classList.add("hidden");
+
+      fullNameInput.required = false;
+      mobileInput.required = false;
+
+      emailField.classList.add("hidden");
+      emailInput.required = false;
+
+      linksRow.classList.add("hidden");
+
+      passwordInput.value = "";
+      passwordInput.autocomplete = "new-password";
+
+      passwordLabel.textContent = "New Password";
+      passwordInput.placeholder =
+        "Enter new password (min 8 characters)";
+
+      title.textContent = "Set New Password";
+      subtitle.textContent =
+        "Choose a new password for your account.";
+
+      submitBtn.textContent = buttonLabel();
+      clearMessage();
+    }
+
+    function validMobile(number) {
+      return /^[6-9][0-9]{9}$/.test(number);
+    }
+
+    // Save customer details in customer_profiles table
+    async function saveCustomerProfile(user, fullName, mobileNumber) {
+  const client = getClient();
+
+  // Check whether customer profile already exists
+  const { data: existingProfile, error: fetchError } = await client
+    .from("customer_profiles")
+    .select("id")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (fetchError) throw fetchError;
+
+  // Existing profile: do not insert again
+  if (existingProfile) return;
+
+  // Create profile only when it does not exist
+  const { error: insertError } = await client
+    .from("customer_profiles")
+    .insert({
+      id: user.id,
+      full_name: fullName,
+      mobile_number: mobileNumber
+    });
+
+  if (insertError) throw insertError;
+}
+
+    // Create account or update missing profile details
+    toggleBtn.addEventListener("click", () => {
+      isRegisterMode = !isRegisterMode;
+      updateMode();
+    });
+
+    authForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      setLoading(true);
+      clearMessage();
+
+      try {
+        const client = getClient();
+        const password = passwordInput.value;
+
+        if (password.length < 8) {
+          throw new Error(
+            "Password must contain at least 8 characters."
+          );
+        }
+
+        // Password recovery
+        if (isRecoveryMode) {
+          const { error } = await client.auth.updateUser({
+            password: password
+          });
+
+          if (error) throw error;
+
+          await client.auth.signOut();
+
+          showMessage(
+            "Password updated successfully. Please login again.",
+            "success"
+          );
+
+          isRecoveryMode = false;
+          passwordInput.value = "";
+
+          setTimeout(() => {
+            window.location.href =
+              window.location.href.split("#")[0].split("?")[0];
+          }, 1500);
+
+          return;
+        }
+
+        // Complete missing customer profile
+        if (isCompletingProfile) {
+          const fullName = fullNameInput.value.trim();
+          const mobileNumber = mobileInput.value.trim();
+
+          if (!fullName) {
+            throw new Error("Please enter your full name.");
+          }
+
+          if (!validMobile(mobileNumber)) {
+            throw new Error(
+              "Enter a valid 10-digit mobile number."
+            );
+          }
+
+          const { data, error } = await client.auth.updateUser({
+            data: {
+              full_name: fullName,
+              mobile_number: mobileNumber,
+              account_type: "customer"
+            }
+          });
+
+          if (error) throw error;
+
+          await saveCustomerProfile(
+            data.user,
+            fullName,
+            mobileNumber
+          );
+
+          showMessage(
+            "Profile completed. Redirecting...",
+            "success"
+          );
+
+          window.location.href = CUSTOMER_DASHBOARD_URL;
+          return;
+        }
+
+        const email = emailInput.value.trim().toLowerCase();
+
+        if (!email) {
+          throw new Error("Please enter your email address.");
+        }
+
+        // Rider registration
+        if (isRegisterMode) {
+          const fullName = fullNameInput.value.trim();
+          const mobileNumber = mobileInput.value.trim();
+
+          if (!fullName) {
+            throw new Error("Please enter your full name.");
+          }
+
+          if (!validMobile(mobileNumber)) {
+            throw new Error(
+              "Enter a valid 10-digit mobile number."
+            );
+          }
+
+          const { data, error } = await client.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+              data: {
+                full_name: fullName,
+                mobile_number: mobileNumber,
+                account_type: "customer"
+              },
+              emailRedirectTo:
+                window.location.href.split("?")[0].split("#")[0]
+            }
+          });
+
+          if (error) throw error;
+
+          if (data.session && data.user) {
+            await saveCustomerProfile(
+              data.user,
+              fullName,
+              mobileNumber
+            );
+
+            showMessage(
+              "Account created successfully. Redirecting...",
+              "success"
+            );
+
+            window.location.href = CUSTOMER_DASHBOARD_URL;
+          } else {
+            showMessage(
+              "Registration successful! Please confirm your email, then login.",
+              "success"
+            );
+          }
+
+          return;
+        }
+
+        // Rider login
+        const { data, error } =
+          await client.auth.signInWithPassword({
+            email: email,
+            password: password
+          });
+
+        if (error) throw error;
+
+        const user = data.user;
+
+        if (!user || !user.email_confirmed_at) {
+          await client.auth.signOut();
+
+          throw new Error(
+            "Please verify your email before logging in."
+          );
+        }
+
+        // Prevent driver accounts from using rider login
+        const accountType = user.user_metadata?.account_type;
+
+        if (accountType && accountType !== "customer") {
+          await client.auth.signOut();
+
+          throw new Error(
+            "This account is not a Rider account. Please use the correct login."
+          );
+        }
+
+        const fullName = user.user_metadata?.full_name || "";
+        const mobileNumber =
+          user.user_metadata?.mobile_number || "";
+
+        // Ask for missing profile details
+        if (!fullName || !validMobile(mobileNumber)) {
+          enterProfileCompletionMode(user);
+
+          showMessage(
+            "Please complete your profile details.",
+            "success"
+          );
+
+          return;
+        }
+
+        // Save or update customer profile
+        await saveCustomerProfile(
+          user,
+          fullName,
+          mobileNumber
+        );
+
+        showMessage(
+          "Login successful. Redirecting...",
+          "success"
+        );
+
+        window.location.href = CUSTOMER_DASHBOARD_URL;
+
+      } catch (error) {
+        showMessage(
+          error.message || "Something went wrong. Please try again.",
+          "error"
+        );
+
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Forgot password
+    forgotBtn.addEventListener("click", async () => {
+      try {
+        const email = emailInput.value.trim();
+
+        if (!email) {
+          throw new Error("Enter your email address first.");
+        }
+
+        const client = getClient();
+
+        const redirectTo =
+          window.location.href.split("?")[0].split("#")[0];
+
+        const { error } =
+          await client.auth.resetPasswordForEmail(
+            email,
+            { redirectTo: redirectTo }
+          );
+
+        if (error) throw error;
+
+        showMessage(
+          "If this email is registered, a password reset link will be sent. Check your inbox.",
+          "success"
+        );
+
+      } catch (error) {
+        showMessage(
+          error.message || "Could not request password reset.",
+          "error"
+        );
+      }
+    });
+
+    // AUTO LOGIN: Check existing Supabase session
+    async function checkExistingLogin() {
+      try {
+        const client = getClient();
+
+        const { data, error } = await client.auth.getSession();
+
+        if (error) throw error;
+
+        const user = data.session?.user;
+
+        // No existing login session
+        if (!user) return;
+
+        // Do not redirect unverified accounts
+        if (!user.email_confirmed_at) return;
+
+        // Prevent driver/admin accounts from entering rider home
+        const accountType = user.user_metadata?.account_type;
+
+        if (accountType && accountType !== "customer") {
+          await client.auth.signOut();
+          return;
+        }
+
+        // Existing rider session: open home directly
+        window.location.replace(CUSTOMER_DASHBOARD_URL);
+
+      } catch (error) {
+        console.error("Session check failed:", error);
+      }
+    }
+
+    // Run automatic login check when page opens
+    checkExistingLogin();
+
+
+    // Detect password recovery link
+    window.addEventListener("load", () => {
+      const isRecoveryUrl =
+        window.location.hash.includes("type=recovery") ||
+        window.location.search.includes("type=recovery");
+
+      if (!isRecoveryUrl) return;
+
+      try {
+        const client = getClient();
+
+        client.auth.onAuthStateChange((event) => {
+          if (event === "PASSWORD_RECOVERY") {
+            enterRecoveryMode();
+          }
+        });
+
+      } catch (error) {
+        showMessage(
+          error.message || "Could not complete password recovery.",
+          "error"
+        );
+      }
+    });
+
+  </script>
+</body>
+</html>

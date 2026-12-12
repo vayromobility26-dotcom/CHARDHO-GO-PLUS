@@ -1,0 +1,804 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHARDHO GO+ | Track My Ride</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f3f5fa;
+      color: #0f1b3d;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 25px auto;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 5px 20px rgba(0,0,0,.07);
+    }
+
+    h1 { margin-top: 0; }
+
+    .status {
+      font-size: 21px;
+      font-weight: bold;
+      color: #d18a00;
+      text-transform: capitalize;
+    }
+
+    .detail { margin: 14px 0; }
+
+    .label {
+      color: #777;
+      font-size: 13px;
+    }
+
+    .value {
+      font-weight: bold;
+      margin-top: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: #d93025;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    #message, #locationMessage, #gpsStatus, #otpMessage {
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 15px;
+      color: #0f1b3d;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .map-link {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: #0f1b3d;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    .map-link.hidden { display: none; }
+
+    .location-box {
+      background: #f3f5fa;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    .live-map {
+      width: 100%;
+      height: 350px;
+      border: 0;
+      border-radius: 14px;
+      margin-top: 15px;
+      background: #e8edf5;
+    }
+
+    .otp-card {
+      border: 2px solid #ffb30f;
+      text-align: center;
+    }
+
+    .otp-number {
+      font-size: 36px;
+      font-weight: bold;
+      letter-spacing: 9px;
+      color: #0f1b3d;
+      margin: 18px 0;
+    }
+
+    .hidden { display: none; }
+
+    .otp-note {
+      color: #666;
+      font-size: 13px;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .container { margin: 12px auto; }
+      .card { padding: 17px; }
+      .live-map { height: 280px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <a href="index.html" class="back-link">← Back to Home</a>
+
+  <div class="card">
+    <h1>📍 Track My Ride</h1>
+    <p id="message">Connecting to your ride...</p>
+  </div>
+
+  <div class="card">
+    <div class="label">BOOKING STATUS</div>
+    <div class="status" id="bookingStatus">Loading...</div>
+  </div>
+
+  <div class="card">
+    <h3>Ride Details</h3>
+
+    <div class="detail">
+      <div class="label">Pickup</div>
+      <div class="value" id="pickup">-</div>
+    </div>
+
+    <div class="detail">
+      <div class="label">Drop</div>
+      <div class="value" id="drop">-</div>
+    </div>
+
+    <div class="detail">
+      <div class="label">Vehicle</div>
+      <div class="value" id="vehicle">-</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Driver Details</h3>
+
+    <div class="detail">
+      <div class="label">Driver Name</div>
+      <div class="value" id="driverName">
+        Waiting for driver acceptance
+      </div>
+    </div>
+
+    <div class="detail">
+      <div class="label">Mobile Number</div>
+      <div class="value" id="driverMobile">-</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🚗 Driver Live Location</h3>
+
+    <p id="locationMessage">Waiting for driver location...</p>
+
+    <iframe
+      id="liveMap"
+      class="live-map"
+      src="https://maps.google.com/maps?q=Hindupur,Andhra%20Pradesh&z=14&output=embed"
+      loading="lazy"
+      allowfullscreen
+      referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+
+    <div class="location-box">
+
+      <div class="detail">
+        <div class="label">Driver Latitude</div>
+        <div class="value" id="driverLatitude">Waiting...</div>
+      </div>
+
+      <div class="detail">
+        <div class="label">Driver Longitude</div>
+        <div class="value" id="driverLongitude">Waiting...</div>
+      </div>
+
+      <div class="detail">
+        <div class="label">Last Location Update</div>
+        <div class="value" id="driverLocationTime">-</div>
+      </div>
+
+      <a
+        id="driverMapLink"
+        class="map-link hidden"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer">
+        📍 View Driver on Google Maps
+      </a>
+
+    </div>
+  </div>
+
+  <div class="card otp-card hidden" id="riderOtpCard">
+    <h3>🔐 Your Ride OTP</h3>
+
+    <p>
+      The OTP will be generated automatically when the driver
+      reaches within 100 metres of your location.
+    </p>
+
+    <div class="otp-number" id="riderOtp">------</div>
+
+    <p class="otp-note">
+      Share this OTP with your driver. Your ride will start
+      after the driver verifies it.
+    </p>
+
+    <p id="otpMessage">
+      Waiting for driver to reach you...
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>Rider Location Sharing</h3>
+    <p id="gpsStatus">Location sharing not started.</p>
+  </div>
+
+  <div class="card">
+    <button id="cancelRide" disabled>Cancel Ride</button>
+  </div>
+
+</div>
+
+<script>
+(async function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+
+  const message = $("message");
+  const cancelButton = $("cancelRide");
+  const gpsStatus = $("gpsStatus");
+
+  let supabaseClient = null;
+  let currentRide = null;
+  let realtimeChannel = null;
+  let watchId = null;
+  let lastLocationSent = 0;
+  let pollingTimer = null;
+  let loadingRide = false;
+  let loadedDriverId = null;
+  let otpLoading = false;
+
+  // 1. Supabase connection
+  try {
+    const config = window.CHARDO_SUPABASE_CONFIG ||
+                   window.CHARDHO_SUPABASE_CONFIG;
+
+    if (!config || !config.url || !config.publishableKey) {
+      throw new Error(
+        "Supabase configuration not found. Check js/supabase-config.js"
+      );
+    }
+
+    if (!window.supabase ||
+        typeof window.supabase.createClient !== "function") {
+      throw new Error("Supabase library did not load.");
+    }
+
+    supabaseClient = window.supabase.createClient(
+      config.url,
+      config.publishableKey
+    );
+
+  } catch (error) {
+    message.textContent = error.message;
+    console.error(error);
+    return;
+  }
+
+  // 2. Check rider login
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError) {
+    message.textContent =
+      "Login check failed: " + sessionError.message;
+    return;
+  }
+
+  const user = sessionData.session?.user;
+
+  if (!user) {
+    message.textContent =
+      "Please login with your rider account first.";
+    return;
+  }
+
+  // 3. Load latest booking
+  async function loadRide() {
+    if (loadingRide) return;
+
+    loadingRide = true;
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("bookings")
+        .select(`
+          id,
+          customer_id,
+          pickup_location,
+          drop_location,
+          vehicle_type,
+          booking_status,
+          driver_id,
+          rider_latitude,
+          rider_longitude,
+          driver_latitude,
+          driver_longitude,
+          rider_location_updated_at,
+          driver_location_updated_at,
+          created_at,
+          updated_at
+        `)
+        .eq("customer_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) {
+        message.textContent = "Booking error: " + error.message;
+        console.error("Booking load error:", error);
+        return;
+      }
+
+      if (!data) {
+        currentRide = null;
+        cancelButton.disabled = true;
+        message.textContent =
+          "No booking found. Please book a ride.";
+        $("bookingStatus").textContent = "No booking";
+        $("riderOtpCard").classList.add("hidden");
+        stopLocationSharing();
+        return;
+      }
+
+      currentRide = data;
+      await renderRide(data);
+
+    } catch (error) {
+      console.error("Ride loading error:", error);
+      message.textContent =
+        "Unable to refresh ride details: " + error.message;
+    } finally {
+      loadingRide = false;
+    }
+  }
+
+  // 4. Rider OTP
+  async function loadRiderOTP(ride) {
+    if (
+      !ride ||
+      ride.booking_status !== "accepted" ||
+      !ride.driver_id
+    ) {
+      $("riderOtpCard").classList.add("hidden");
+      $("riderOtp").textContent = "------";
+      return;
+    }
+
+    if (otpLoading) return;
+    otpLoading = true;
+
+    try {
+      const { data, error } = await supabaseClient.rpc(
+        "get_rider_ride_otp",
+        { p_booking_id: ride.id }
+      );
+
+      if (error) {
+        $("riderOtpCard").classList.remove("hidden");
+        $("riderOtp").textContent = "------";
+        $("otpMessage").textContent =
+          "OTP waiting. " + error.message;
+        console.error("Rider OTP error:", error);
+        return;
+      }
+
+      if (data) {
+        $("riderOtpCard").classList.remove("hidden");
+        $("riderOtp").textContent = String(data);
+        $("otpMessage").textContent =
+          "OTP generated. Please share it with your driver.";
+      } else {
+        $("riderOtpCard").classList.remove("hidden");
+        $("riderOtp").textContent = "------";
+        $("otpMessage").textContent =
+          "Waiting for driver to reach within 100 metres. " +
+          "OTP will appear automatically.";
+      }
+
+    } catch (error) {
+      console.error("OTP loading error:", error);
+      $("otpMessage").textContent =
+        "Unable to load OTP.";
+    } finally {
+      otpLoading = false;
+    }
+  }
+
+  // 5. Driver location
+  function renderDriverLocation(ride) {
+    const latitude = ride.driver_latitude;
+    const longitude = ride.driver_longitude;
+
+    const map = $("liveMap");
+
+    if (
+      latitude === null || latitude === undefined ||
+      longitude === null || longitude === undefined
+    ) {
+      $("driverLatitude").textContent = "Waiting...";
+      $("driverLongitude").textContent = "Waiting...";
+      $("driverLocationTime").textContent = "-";
+      $("driverMapLink").classList.add("hidden");
+
+      $("locationMessage").textContent =
+        "Waiting for driver GPS location...";
+
+      return;
+    }
+
+    $("driverLatitude").textContent =
+      Number(latitude).toFixed(6);
+
+    $("driverLongitude").textContent =
+      Number(longitude).toFixed(6);
+
+    if (ride.driver_location_updated_at) {
+      $("driverLocationTime").textContent =
+        new Date(
+          ride.driver_location_updated_at
+        ).toLocaleString();
+    }
+
+    const location = latitude + "," + longitude;
+
+    const mapUrl =
+      "https://maps.google.com/maps?q=" +
+      encodeURIComponent(location) +
+      "&z=16&output=embed";
+
+    if (map.dataset.location !== location) {
+      map.src = mapUrl;
+      map.dataset.location = location;
+    }
+
+    const driverUrl =
+      "https://www.google.com/maps?q=" +
+      encodeURIComponent(location);
+
+    $("driverMapLink").href = driverUrl;
+    $("driverMapLink").classList.remove("hidden");
+
+    $("locationMessage").textContent =
+      "Driver GPS location updated successfully.";
+  }
+
+  // 6. Display ride details
+  async function renderRide(ride) {
+
+    const status = (ride.booking_status || "").toLowerCase();
+
+    if (status === "ongoing") {
+      message.textContent = "Ride started! Opening live ride map...";
+
+      $("riderOtpCard").classList.add("hidden");
+
+      stopLocationSharing();
+
+      window.location.replace(
+        "rider-ongoing-ride.html?booking_id=" +
+        encodeURIComponent(ride.id)
+      );
+
+      return;
+    }
+
+    $("bookingStatus").textContent =
+      (ride.booking_status || "Unknown").replaceAll("_", " ");
+
+    $("pickup").textContent =
+      ride.pickup_location || "-";
+
+    $("drop").textContent =
+      ride.drop_location || "-";
+
+    $("vehicle").textContent =
+      ride.vehicle_type || "-";
+
+    const canCancel = ["pending", "accepted"].includes(status);
+    const active = ["pending", "accepted"].includes(status);
+
+    cancelButton.disabled = !canCancel;
+
+    if (status === "cancelled") {
+      message.textContent = "This ride has been cancelled.";
+    } else if (status === "completed") {
+      message.textContent = "Your ride has been completed.";
+    } else {
+      message.textContent =
+        "Your booking details are updated.";
+    }
+
+    // Driver details
+    if (ride.driver_id) {
+
+      if (loadedDriverId !== ride.driver_id) {
+
+        loadedDriverId = ride.driver_id;
+
+        const { data: driver, error } = await supabaseClient
+          .from("driver_profiles")
+          .select("full_name, mobile_number")
+          .eq("id", ride.driver_id)
+          .maybeSingle();
+
+        if (error) {
+          $("driverName").textContent =
+            "Driver details unavailable";
+          console.error("Driver details:", error.message);
+
+        } else if (driver) {
+          $("driverName").textContent =
+            driver.full_name || "Driver assigned";
+
+          $("driverMobile").textContent =
+            driver.mobile_number || "-";
+        }
+      }
+
+    } else {
+
+      loadedDriverId = null;
+
+      $("driverName").textContent =
+        "Waiting for driver acceptance";
+
+      $("driverMobile").textContent = "-";
+    }
+
+    renderDriverLocation(ride);
+
+    if (status === "accepted") {
+      await loadRiderOTP(ride);
+    } else {
+      $("riderOtpCard").classList.add("hidden");
+    }
+
+    if (!active) {
+      stopLocationSharing();
+    } else {
+      startLocationSharing();
+    }
+  }
+
+  // 7. Stop rider GPS
+  function stopLocationSharing() {
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    }
+  }
+
+  // 8. Share rider GPS
+  function startLocationSharing() {
+    if (!navigator.geolocation) {
+      gpsStatus.textContent =
+        "This browser does not support GPS.";
+      return;
+    }
+
+    if (!window.isSecureContext) {
+      gpsStatus.textContent =
+        "Open this page using localhost or HTTPS for GPS access.";
+      return;
+    }
+
+    if (watchId !== null) return;
+
+    gpsStatus.textContent =
+      "Requesting location permission...";
+
+    watchId = navigator.geolocation.watchPosition(
+      async (position) => {
+        if (!currentRide) return;
+
+        const status =
+          (currentRide.booking_status || "").toLowerCase();
+
+        if (!["pending", "accepted", "ongoing"].includes(status)) {
+          stopLocationSharing();
+          return;
+        }
+
+        const now = Date.now();
+        if (now - lastLocationSent < 5000) return;
+
+        lastLocationSent = now;
+
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+
+        const { error } = await supabaseClient
+          .from("bookings")
+          .update({
+            rider_latitude: latitude,
+            rider_longitude: longitude,
+            rider_location_updated_at: new Date().toISOString()
+          })
+          .eq("id", currentRide.id)
+          .eq("customer_id", user.id);
+
+        if (error) {
+          gpsStatus.textContent =
+            "Location save failed: " + error.message;
+          console.error("Rider GPS save error:", error);
+        } else {
+          gpsStatus.textContent =
+            "Rider location is being shared successfully.";
+        }
+      },
+
+      (error) => {
+        if (error.code === 1) {
+          gpsStatus.textContent =
+            "Location permission denied. Please allow location access.";
+        } else {
+          gpsStatus.textContent =
+            "Unable to get location: " + error.message;
+        }
+
+        stopLocationSharing();
+      },
+
+      {
+        enableHighAccuracy: true,
+        maximumAge: 5000,
+        timeout: 15000
+      }
+    );
+  }
+
+  // 9. Cancel ride
+  cancelButton.addEventListener("click", async () => {
+    if (!currentRide) return;
+
+    const confirmed = confirm(
+      "Are you sure you want to cancel this ride?"
+    );
+
+    if (!confirmed) return;
+
+    cancelButton.disabled = true;
+
+    const { data, error } = await supabaseClient
+      .from("bookings")
+      .update({
+        booking_status: "cancelled"
+      })
+      .eq("id", currentRide.id)
+      .eq("customer_id", user.id)
+      .in("booking_status", ["pending", "accepted"])
+      .select(`
+        id,
+        customer_id,
+        pickup_location,
+        drop_location,
+        vehicle_type,
+        booking_status,
+        driver_id,
+        rider_latitude,
+        rider_longitude,
+        driver_latitude,
+        driver_longitude,
+        rider_location_updated_at,
+        driver_location_updated_at,
+        created_at,
+        updated_at
+      `)
+      .maybeSingle();
+
+    if (error) {
+      alert("Cancellation failed: " + error.message);
+      cancelButton.disabled = false;
+      console.error(error);
+      return;
+    }
+
+    if (!data) {
+      alert(
+        "Ride could not be cancelled. Please check its current status."
+      );
+      await loadRide();
+      return;
+    }
+
+    currentRide = data;
+    stopLocationSharing();
+    await renderRide(data);
+
+    alert("Ride cancelled successfully.");
+  });
+
+  // 10. Realtime booking updates
+  function subscribeToRideUpdates() {
+    if (!currentRide || realtimeChannel) return;
+
+    realtimeChannel = supabaseClient
+      .channel("rider-booking-" + currentRide.id)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "bookings",
+          filter: "id=eq." + currentRide.id
+        },
+        async () => {
+          await loadRide();
+        }
+      )
+      .subscribe((status) => {
+        console.log(
+          "Booking realtime status:",
+          status
+        );
+      });
+  }
+
+  // 11. Start page
+  await loadRide();
+
+  if (currentRide) {
+    subscribeToRideUpdates();
+  }
+
+  // Refresh every 5 seconds
+  pollingTimer = setInterval(loadRide, 5000);
+
+  window.addEventListener("beforeunload", () => {
+    stopLocationSharing();
+
+    if (pollingTimer) {
+      clearInterval(pollingTimer);
+    }
+
+    if (realtimeChannel) {
+      supabaseClient.removeChannel(realtimeChannel);
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>

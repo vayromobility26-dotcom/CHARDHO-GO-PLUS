@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driver KYC | CHARDHO GO+</title>
+
+  <link rel="stylesheet" href="../css/driver.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+  <div class="auth">
+    <div class="card">
+
+      <div class="logo">CHARDHO <span>GO+</span> Driver</div>
+
+      <p class="sub">Complete your driver profile and KYC verification.</p>
+
+      <form id="kycForm">
+
+        <h3 style="margin:20px 0 12px">Driver Details</h3>
+
+        <label>
+          Phone Number
+          <input
+            type="tel"
+            id="mobile_number"
+            placeholder="Enter mobile number"
+            pattern="[6-9][0-9]{9}"
+            maxlength="10"
+            required
+          >
+        </label>
+
+        <label>
+          City
+          <input
+            type="text"
+            id="city"
+            placeholder="Enter your city"
+            required
+          >
+        </label>
+
+        <label>
+          Vehicle Type
+          <select id="vehicle_type" required>
+            <option value="">Select Vehicle Type</option>
+            <option value="Bike">Bike</option>
+            <option value="Auto">Auto</option>
+            <option value="Car">Car</option>
+          </select>
+        </label>
+
+        <label>
+          Vehicle Registration Number
+          <input
+            type="text"
+            id="vehicle_registration"
+            placeholder="Example: AP02AB1234"
+            required
+          >
+        </label>
+
+        <h3 style="margin:24px 0 12px">Upload Documents</h3>
+
+        <label>
+          Aadhaar Card
+          <input type="file" data-doc="aadhaar" accept="image/*,.pdf" required>
+        </label>
+
+        <label>
+          Driving Licence
+          <input type="file" data-doc="driving_license" accept="image/*,.pdf" required>
+        </label>
+
+        <label>
+          Vehicle RC
+          <input type="file" data-doc="vehicle_rc" accept="image/*,.pdf" required>
+        </label>
+
+        <label>
+          Vehicle Insurance
+          <input type="file" data-doc="vehicle_insurance" accept="image/*,.pdf" required>
+        </label>
+
+        <label>
+          Profile Selfie
+          <input type="file" data-doc="profile_photo" accept="image/*" required>
+        </label>
+
+        <div class="err" id="err" role="alert"></div>
+
+        <button type="submit" class="btn full" id="uploadBtn">
+          Submit KYC
+        </button>
+
+      </form>
+
+      <p style="margin-top:18px;text-align:center;font-size:13px">
+        Your details and documents will be submitted for admin verification.
+      </p>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/kyc.js"></script>
+</body>
+</html>

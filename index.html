@@ -1,0 +1,1690 @@
+
+<!DOCTYPE html>
+<html lang="en" data-demo-auth="signed-out">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <script>
+    // If already logged in, go to the correct dashboard.
+    // Also recognises a Supabase login done on riderlogin.html.
+    try {
+      let demoSession = JSON.parse(sessionStorage.getItem("chardhoDemoSession") || "null");
+
+      if (!demoSession || demoSession.authenticated !== true) {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (!key || !/^sb-.+-auth-token$/.test(key)) continue;
+
+          let stored = null;
+          try {
+            stored = JSON.parse(localStorage.getItem(key) || "null");
+          } catch (e) {}
+
+          const session = stored && (stored.currentSession || stored);
+          const user = session && session.user;
+          const expiresAt = session && session.expires_at
+            ? session.expires_at * 1000
+            : 0;
+
+          if (user && user.email_confirmed_at && expiresAt > Date.now()) {
+            const meta = user.user_metadata || {};
+
+            demoSession = {
+              authenticated: true,
+              role: meta.account_type === "driver" ? "driver" : "rider",
+              name: meta.full_name || "",
+              email: user.email || "",
+              mobile: meta.mobile || "",
+              source: "supabase"
+            };
+
+            sessionStorage.setItem(
+              "chardhoDemoSession",
+              JSON.stringify(demoSession)
+            );
+            break;
+          }
+        }
+      }
+
+      if (demoSession && demoSession.authenticated === true) {
+        if (demoSession.role === "driver") {
+          location.href = "DRIVERS/dashboard/index.html";
+        } else {
+          document.documentElement.dataset.demoAuth = "location-required";
+        }
+      }
+    } catch (error) {
+      sessionStorage.removeItem("chardhoDemoSession");
+    }
+  </script>
+
+  <title>CHARDHO GO+ | Bike, Auto and Cab rides in Hindupur</title>
+  <meta name="description" content="Book bike, auto and cab rides in Hindupur, Andhra Pradesh with CHARDHO GO+.">
+
+  <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/location.css">
+
+  <!-- CHARDHO GO+ LOGIN BUTTON DESIGN -->
+  <style>
+    .auth-card .auth-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin: 30px 0;
+      width: 100%;
+    }
+
+    .auth-card .auth-tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 105px;
+      padding: 20px 65px 20px 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 22px;
+      color: #ffffff;
+      text-decoration: none;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.2);
+      transition: transform .3s ease, box-shadow .3s ease;
+      cursor: pointer;
+    }
+
+    .auth-card .auth-tab:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 35px rgba(0,0,0,.3);
+    }
+
+    .auth-card .auth-tab-rider {
+      background: linear-gradient(135deg, #243b70, #4169a8);
+    }
+
+    .auth-card .auth-tab-driver {
+      background: linear-gradient(135deg, #9b531c, #e49a35);
+    }
+
+    .auth-choice-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      font-size: 37px;
+      filter: drop-shadow(0 7px 5px rgba(0,0,0,.4));
+      animation: choiceFloat 2.5s ease-in-out infinite;
+    }
+
+    @keyframes choiceFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-7px);
+      }
+    }
+
+    .auth-vehicle-animation {
+      position: absolute;
+      right: 17px;
+      bottom: 10px;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 42px;
+      font-size: 30px;
+    }
+
+    .auth-vehicle-animation span {
+      position: absolute;
+      opacity: 0;
+      filter: drop-shadow(0 5px 4px rgba(0,0,0,.4));
+      animation: vehicleChange 6s infinite;
+    }
+
+    .auth-vehicle-animation span:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    .auth-vehicle-animation span:nth-child(2) {
+      animation-delay: 2s;
+    }
+
+    .auth-vehicle-animation span:nth-child(3) {
+      animation-delay: 4s;
+    }
+
+    @keyframes vehicleChange {
+      0% {
+        opacity: 0;
+        transform: translateX(15px);
+      }
+      8%, 25% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      33%, 100% {
+        opacity: 0;
+        transform: translateX(-15px);
+      }
+    }
+
+    /* Keep existing login forms and scripts in the file,
+       but hide the old panels on the login-choice screen. */
+    #authScreen .auth-card > .auth-tab-panel {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .auth-card .auth-tab {
+        min-height: 90px;
+        font-size: 16px;
+      }
+
+      .auth-choice-icon {
+        font-size: 32px;
+      }
+
+      .auth-vehicle-animation {
+        font-size: 26px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .auth-choice-icon,
+      .auth-vehicle-animation span {
+        animation: none;
+      }
+
+      .auth-vehicle-animation span:first-child {
+        opacity: 1;
+      }
+    }
+    .ride-tracking-float {
+  position: fixed;
+  right: 22px;
+  bottom: 25px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-radius: 50px;
+  background: #ffb30f;
+  color: #0f1b3d;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 25px rgba(0,0,0,.25);
+}
+
+.ride-tracking-float:hover {
+  transform: translateY(-3px);
+}
+
+@media (max-width: 480px) {
+  .ride-tracking-float {
+    right: 14px;
+    bottom: 16px;
+    padding: 12px 16px;
+  }
+}
+  </style>
+</head>
+
+<body>
+
+  <section class="auth-screen" id="authScreen" aria-labelledby="authHeading">
+
+    <div class="auth-backdrop" aria-hidden="true">
+      <span class="auth-orbit auth-orbit-one"></span>
+      <span class="auth-orbit auth-orbit-two"></span>
+      <span class="auth-route"></span>
+      <canvas id="auth3dCanvas" class="auth-3d-canvas" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="auth-shell">
+
+      <header class="auth-topbar">
+        <a class="auth-brand" href="#authScreen" aria-label="CHARDHO GO+ home">
+          <img src="assets/icons/logo.svg" alt="" width="42" height="42">
+          <span>CHARDHO <strong>GO+</strong></span>
+        </a>
+
+        <span class="auth-location">
+          <span aria-hidden="true"></span>
+          Hindupur, Andhra Pradesh
+        </span>
+      </header>
+
+      <div class="auth-content">
+
+        <div class="auth-story">
+          <p class="auth-eyebrow">
+            <span aria-hidden="true">✦</span> YOUR CITY. YOUR RIDE.
+          </p>
+
+          <h1>Good journeys<br>start <span>right here.</span></h1>
+
+          <p class="auth-story-copy">
+            The easiest way to get around Hindupur. Bikes, autos and cabs — all just a tap away.
+          </p>
+
+          <div class="auth-perks">
+            <span><i aria-hidden="true">✓</i> Clear fares upfront</span>
+            <span><i aria-hidden="true">✓</i> Made for your city</span>
+          </div>
+        </div>
+
+        <div class="auth-card">
+
+          <div class="auth-card-heading">
+            <div class="auth-step-mark" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+
+            <p class="auth-card-kicker" id="authCardKicker">WELCOME ABOARD</p>
+
+            <h2 id="authHeading">Your next ride<br>is waiting.</h2>
+
+            <p class="auth-card-copy" id="authCardCopy">
+              Choose how you want to continue.
+            </p>
+          </div>
+
+          <!-- UPDATED RIDER AND DRIVER LOGIN BUTTONS -->
+
+          <div class="auth-tabs" aria-label="Choose login type">
+
+            <!-- RIDER LOGIN BUTTON -->
+            <a
+              href="riderlogin.html"
+              class="auth-tab auth-tab-rider"
+              aria-label="Rider login"
+            >
+              <span class="auth-choice-icon" aria-hidden="true">👤</span>
+              <span>RIDER LOGIN</span>
+            </a>
+
+            <!-- DRIVER LOGIN BUTTON -->
+            <a
+              href="DRIVERS/login/index.html"
+              class="auth-tab auth-tab-driver"
+              aria-label="Driver login"
+            >
+              <span class="auth-choice-icon" aria-hidden="true">🚘</span>
+              <span>DRIVER LOGIN</span>
+
+              <span class="auth-vehicle-animation" aria-hidden="true">
+                <span>🏍️</span>
+                <span>🚕</span>
+                <span>🛺</span>
+              </span>
+            </a>
+
+          </div>
+
+          <!-- EXISTING RIDER LOGIN PANEL - PRESERVED -->
+
+          <div class="auth-tab-panel active" role="tabpanel" id="tabRider">
+
+            <div class="auth-mode" id="authModeLogin">
+
+              <p class="auth-card-kicker" id="authCardKicker">WELCOME ABOARD</p>
+
+              <h2 id="authHeading">Sign in to<br>CHARDHO GO+</h2>
+
+              <p class="auth-card-copy" id="authCardCopy">
+                Enter your registered mobile number to verify with biometrics.
+              </p>
+
+              <form id="mobilePasskeyForm" novalidate>
+
+                <div class="auth-field">
+                  <label for="loginMobile">Mobile number</label>
+
+                  <div class="auth-phone-control">
+                    <span class="auth-country-code" aria-label="India country code">
+                      🇮🇳 <span>+91</span>
+                    </span>
+
+                    <span class="auth-phone-divider" aria-hidden="true"></span>
+
+                    <input
+                      id="loginMobile"
+                      name="mobile"
+                      type="tel"
+                      inputmode="numeric"
+                      autocomplete="tel-national"
+                      maxlength="10"
+                      placeholder="10-digit mobile number"
+                      aria-describedby="loginMobileError"
+                      required
+                    >
+                  </div>
+
+                  <p class="auth-error" id="loginMobileError" aria-live="polite"></p>
+                </div>
+
+                <button class="auth-submit" type="submit" id="btnVerifyBiometrics">
+                  <span aria-hidden="true">&#128272;</span> Verify with Biometrics
+                </button>
+
+                <p class="auth-passkey-note">
+                  Uses your device&rsquo;s fingerprint, face ID, or screen lock. Nothing is uploaded to our servers.
+                </p>
+
+              </form>
+
+              <div class="auth-divider" id="authBackupDivider">
+                <span>Or Login with Email &amp; Password</span>
+              </div>
+
+              <form id="emailPasswordForm" novalidate>
+
+                <div class="auth-field">
+                  <label for="loginEmail">Email address</label>
+
+                  <input
+                    id="loginEmail"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="you@example.com"
+                    aria-describedby="loginEmailError"
+                    required
+                  >
+
+                  <p class="auth-error" id="loginEmailError" aria-live="polite"></p>
+                </div>
+
+                <div class="auth-field auth-password-field">
+                  <label for="loginPassword">Password</label>
+
+                  <div class="auth-password-control">
+                    <input
+                      id="loginPassword"
+                      name="password"
+                      type="password"
+                      autocomplete="current-password"
+                      placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                      aria-describedby="loginPasswordError"
+                      required
+                    >
+
+                    <button
+                      type="button"
+                      class="auth-password-toggle"
+                      id="toggleLoginPassword"
+                      aria-label="Toggle password visibility"
+                      aria-pressed="false"
+                    >&#128065;</button>
+                  </div>
+
+                  <p class="auth-error" id="loginPasswordError" aria-live="polite"></p>
+                </div>
+
+                <button class="auth-submit" type="submit" id="btnLoginEmailPassword">
+                  Sign in with Email
+                </button>
+
+              </form>
+
+              <p class="auth-forgot">
+                <a href="#" id="linkForgotPassword">Forgot Password?</a>
+              </p>
+
+              <p class="auth-register-link">
+                New to CHARDHO GO+?
+                <a href="#" id="linkCreateAccount">Create an account</a>
+              </p>
+
+            </div>
+
+            <!-- REGISTRATION MODE -->
+
+            <div class="auth-mode hidden" id="authModeRegister">
+
+              <p class="auth-card-kicker">CREATE YOUR ACCOUNT</p>
+
+              <h2>Join CHARDHO<br>GO+</h2>
+
+              <p class="auth-card-copy">
+                Enter your details to create your account.
+              </p>
+
+              <form id="registerForm" novalidate>
+
+                <div class="auth-field">
+                  <label for="regFullName">Full name</label>
+                  <input
+                    id="regFullName"
+                    name="full_name"
+                    type="text"
+                    autocomplete="name"
+                    placeholder="Rajesh Kumar"
+                    aria-describedby="regNameError"
+                    required
+                  >
+                  <p class="auth-error" id="regNameError" aria-live="polite"></p>
+                </div>
+
+                <div class="auth-field">
+                  <label for="regMobile">Mobile number</label>
+
+                  <div class="auth-phone-control">
+                    <span class="auth-country-code" aria-label="India country code">
+                      &#127471;&#127463; <span>+91</span>
+                    </span>
+
+                    <span class="auth-phone-divider" aria-hidden="true"></span>
+
+                    <input
+                      id="regMobile"
+                      name="mobile"
+                      type="tel"
+                      inputmode="numeric"
+                      autocomplete="tel-national"
+                      maxlength="10"
+                      placeholder="10-digit mobile number"
+                      aria-describedby="regMobileError"
+                      required
+                    >
+                  </div>
+
+                  <p class="auth-error" id="regMobileError" aria-live="polite"></p>
+                </div>
+
+                <div class="auth-field">
+                  <label for="regEmail">Email address</label>
+                  <input
+                    id="regEmail"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="you@example.com"
+                    aria-describedby="regEmailError"
+                    required
+                  >
+                  <p class="auth-error" id="regEmailError" aria-live="polite"></p>
+                </div>
+
+                <div class="auth-field auth-password-field">
+                  <label for="regPassword">Password</label>
+
+                  <div class="auth-password-control">
+                    <input
+                      id="regPassword"
+                      name="password"
+                      type="password"
+                      autocomplete="new-password"
+                      placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                      aria-describedby="regPasswordError"
+                      required
+                    >
+
+                    <button
+                      type="button"
+                      class="auth-password-toggle"
+                      id="toggleRegPassword"
+                      aria-label="Toggle password visibility"
+                      aria-pressed="false"
+                    >&#128065;</button>
+                  </div>
+
+                  <p class="auth-error" id="regPasswordError" aria-live="polite"></p>
+                </div>
+
+                <div class="auth-field auth-password-field">
+                  <label for="regConfirmPassword">Confirm password</label>
+
+                  <div class="auth-password-control">
+                    <input
+                      id="regConfirmPassword"
+                      name="confirm_password"
+                      type="password"
+                      autocomplete="new-password"
+                      placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+                      aria-describedby="regConfirmError"
+                      required
+                    >
+                  </div>
+
+                  <p class="auth-error" id="regConfirmError" aria-live="polite"></p>
+                </div>
+
+                <div class="auth-field auth-terms">
+                  <input type="checkbox" id="regTerms" name="terms" required>
+
+                  <label for="regTerms">
+                    I agree to the
+                    <a href="#contact">Terms and Conditions</a>
+                    and Privacy Policy.
+                  </label>
+
+                  <p class="auth-error" id="regTermsError" aria-live="polite"></p>
+                </div>
+
+                <button class="auth-submit" type="submit" id="btnCreateAccount">
+                  Create account
+                </button>
+
+              </form>
+
+              <!-- EMAIL VERIFICATION STEP -->
+
+              <div id="regVerifyStep" class="auth-section hidden">
+
+                <p class="auth-card-kicker">VERIFY YOUR EMAIL</p>
+
+                <h2>Check your inbox</h2>
+
+                <p class="auth-card-copy" id="regVerifyCopy">
+                  A confirmation link has been sent to
+                  <strong id="regVerifyEmail"></strong>.
+                  Please verify your email before registering your passkey.
+                </p>
+
+                <button class="auth-submit" type="button" id="btnResendConfirmation">
+                  Resend confirmation link
+                </button>
+
+                <p class="auth-back-link">
+                  <a href="#" id="linkBackToRegister">
+                    I&rsquo;ve verified my email &rarr;
+                  </a>
+                </p>
+
+              </div>
+
+              <!-- PASSKEY REGISTRATION STEP -->
+
+              <div id="regPasskeyStep" class="auth-section hidden">
+
+                <p class="auth-card-kicker">REGISTER SECURE PASSKEY</p>
+
+                <h2>Set up biometrics on<br>this device</h2>
+
+                <p class="auth-card-copy">
+                  Register your fingerprint, face ID, or device screen lock so you can sign in with just your mobile number and biometrics next time.
+                </p>
+
+                <button class="auth-submit" type="button" id="btnRegisterPasskey">
+                  <span aria-hidden="true">&#128272;</span> Register Secure Passkey
+                </button>
+
+                <p class="auth-passkey-note">
+                  Your biometric data never leaves your device. Only a cryptographic public key is stored on our server.
+                </p>
+
+                <p class="auth-back-link">
+                  <a href="#" id="linkSkipPasskey">
+                    Skip for now (use email &amp; password)
+                  </a>
+                </p>
+
+              </div>
+
+            </div>
+
+            <!-- FORGOT PASSWORD MODE -->
+
+            <div class="auth-mode hidden" id="authModeForgot">
+
+              <p class="auth-card-kicker">FORGOT PASSWORD</p>
+
+              <h2>Reset your<br>password</h2>
+
+              <p class="auth-card-copy">
+                We&rsquo;ll send a password reset link to your email address.
+              </p>
+
+              <form id="forgotPasswordForm" novalidate>
+
+                <div class="auth-field">
+                  <label for="forgotEmail">Email address</label>
+
+                  <input
+                    id="forgotEmail"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="you@example.com"
+                    aria-describedby="forgotEmailError"
+                    required
+                  >
+
+                  <p class="auth-error" id="forgotEmailError" aria-live="polite"></p>
+                </div>
+
+                <button class="auth-submit" type="submit" id="btnSendReset">
+                  Send reset link
+                </button>
+
+              </form>
+
+              <p class="auth-back-link">
+                <a href="#" id="linkBackToLogin">&larr; Back to sign in</a>
+              </p>
+
+              <div id="resetMessage" class="auth-success-message hidden"></div>
+
+            </div>
+
+            <!-- PASSKEY MANAGEMENT MODE -->
+
+            <div class="auth-mode hidden" id="authModePasskeys">
+
+              <p class="auth-card-kicker">SECURITY KEYS</p>
+
+              <h2>Manage your<br>passkeys</h2>
+
+              <p class="auth-card-copy">
+                View and revoke the devices that can sign in to your account.
+              </p>
+
+              <div id="passkeysList" class="auth-passkeys-list"></div>
+
+              <p class="auth-back-link">
+                <a href="#" id="linkBackToProfile">&larr; Done</a>
+              </p>
+
+            </div>
+
+          </div>
+
+          <!-- EXISTING DRIVER LOGIN PANEL - PRESERVED -->
+
+          <div class="auth-tab-panel" role="tabpanel" id="tabDriver">
+
+            <div class="auth-driver-card">
+
+              <div class="auth-card-heading" style="margin-bottom: 1.2rem;">
+
+                <p class="auth-card-kicker">DRIVER PARTNER</p>
+
+                <h2>Drive with<br>CHARDHO GO+</h2>
+
+                <p class="auth-card-copy">
+                  Log in with your mobile number to start accepting rides.
+                </p>
+
+              </div>
+
+              <form id="driverLoginForm" novalidate>
+
+                <!-- SEND OTP STEP -->
+
+                <div id="driverSendSection">
+
+                  <div class="auth-field">
+                    <label for="driverMobile">Mobile number</label>
+
+                    <div class="auth-phone-control">
+                      <span class="auth-country-code" aria-label="India country code">
+                        🇮🇳 <span>+91</span>
+                      </span>
+
+                      <span class="auth-phone-divider" aria-hidden="true"></span>
+
+                      <input
+                        id="driverMobile"
+                        name="mobile"
+                        type="tel"
+                        inputmode="numeric"
+                        autocomplete="tel-national"
+                        maxlength="10"
+                        placeholder="10-digit mobile number"
+                        aria-describedby="driverMobileError"
+                        required
+                      >
+                    </div>
+
+                    <p class="auth-error" id="driverMobileError" aria-live="polite"></p>
+                  </div>
+
+                  <button class="auth-submit" type="button" id="driverSend">
+                    Send OTP <span aria-hidden="true">→</span>
+                  </button>
+
+                </div>
+
+                <!-- VERIFY OTP STEP -->
+
+                <div id="driverOtpSection" hidden>
+
+                  <div class="auth-field">
+                    <label for="driverOtp">Enter 6-digit OTP</label>
+
+                    <div class="otp-inputs">
+                      <input maxlength="1" inputmode="numeric">
+                      <input maxlength="1" inputmode="numeric">
+                      <input maxlength="1" inputmode="numeric">
+                      <input maxlength="1" inputmode="numeric">
+                      <input maxlength="1" inputmode="numeric">
+                      <input maxlength="1" inputmode="numeric">
+                    </div>
+
+                    <p class="auth-error" id="driverOtpError" aria-live="polite"></p>
+                  </div>
+
+                  <button class="auth-submit" type="button" id="driverVerify">
+                    Verify &amp; Login <span aria-hidden="true">→</span>
+                  </button>
+
+                  <p style="margin-top:12px;text-align:center;color:#6d7690;font-size:.85rem;">
+                    <a href="#" id="driverResend" style="color:var(--marigold);font-weight:600">
+                      Resend OTP
+                    </a>
+                  </p>
+
+                </div>
+
+              </form>
+
+              <p style="margin-top:18px;text-align:center;font-size:.85rem;color:#6d7690;">
+                New driver?
+                <a href="#" style="color:var(--marigold);font-weight:600">
+                  Register as driver
+                </a>
+              </p>
+
+              <!-- DRIVER PROFILE SETUP -->
+
+              <div id="driverProfileSection" hidden>
+
+                <div class="auth-card-heading" style="margin-bottom: 1.2rem;">
+
+                  <p class="auth-card-kicker">DRIVER PROFILE</p>
+
+                  <h2>Complete your<br>driver profile</h2>
+
+                  <p class="auth-card-copy">
+                    Enter your details so passengers and support can identify you.
+                  </p>
+
+                </div>
+
+                <div class="auth-field">
+                  <label for="driverProfileName">Full name</label>
+                  <input id="driverProfileName" type="text" placeholder="Rajesh Kumar" aria-describedby="driverProfileNameError">
+                  <p class="auth-error" id="driverProfileNameError" aria-live="polite"></p>
+                </div>
+
+                <div class="auth-field">
+                  <label for="driverProfileEmail">Email</label>
+                  <input id="driverProfileEmail" type="email" placeholder="rajesh@example.com" aria-describedby="driverProfileEmailError">
+                  <p class="auth-error" id="driverProfileEmailError" aria-live="polite"></p>
+                </div>
+
+                <div class="auth-field">
+                  <label for="driverProfileCity">City</label>
+                  <input id="driverProfileCity" type="text" placeholder="Hindupur" aria-describedby="driverProfileCityError">
+                  <p class="auth-error" id="driverProfileCityError" aria-live="polite"></p>
+                </div>
+
+                <div class="auth-field">
+                  <label for="driverProfileVehicle">Vehicle type</label>
+                  <input id="driverProfileVehicle" type="text" placeholder="Auto / Bike / Cab" aria-describedby="driverProfileVehicleError">
+                  <p class="auth-error" id="driverProfileVehicleError" aria-live="polite"></p>
+                </div>
+
+                <div class="auth-field">
+                  <label for="driverProfileVno">Vehicle registration no.</label>
+                  <input id="driverProfileVno" type="text" placeholder="AP 03 AB 1234" aria-describedby="driverProfileVnoError">
+                  <p class="auth-error" id="driverProfileVnoError" aria-live="polite"></p>
+                </div>
+
+                <button class="auth-submit" type="button" id="driverProfileSave">
+                  Save &amp; enter dashboard <span aria-hidden="true">→</span>
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <footer class="auth-footer">
+        <span>© <span id="authYear"></span> CHARDHO GO+</span>
+        <span>Made for the way your city moves.</span>
+      </footer>
+
+    </div>
+  </section>
+
+  <!-- GPS PERMISSION SCREEN -->
+
+  <section
+    class="gps-permission-screen"
+    id="gpsPermissionScreen"
+    aria-labelledby="gpsPermissionTitle"
+    aria-hidden="true"
+    hidden
+  >
+
+    <div class="gps-permission-backdrop" aria-hidden="true"></div>
+
+    <div class="gps-permission-shell">
+
+      <header class="gps-permission-topbar">
+
+        <a class="auth-brand" href="#home" aria-label="CHARDHO GO+">
+          <img src="assets/icons/logo.svg" alt="" width="40" height="40">
+          <span>CHARDHO <strong>GO+</strong></span>
+        </a>
+
+        <span class="gps-permission-step">ONE QUICK SETUP</span>
+
+      </header>
+
+      <div class="gps-permission-card">
+
+        <div class="gps-permission-icon" aria-hidden="true">
+          <span>⌖</span><i></i>
+        </div>
+
+        <p class="gps-permission-kicker">PICKUP, RIGHT WHERE YOU ARE</p>
+
+        <h1 id="gpsPermissionTitle">
+          Let’s find your<br><span>starting point.</span>
+        </h1>
+
+        <p class="gps-permission-copy">
+          CHARDHO GO+ needs your device location to set your pickup and calculate a demo distance. Your coordinates stay in this browser and are not sent to a server.
+        </p>
+
+        <div class="gps-permission-points">
+          <span><i aria-hidden="true">✓</i> Pickup detected from your device</span>
+          <span><i aria-hidden="true">✓</i> No manual address setup</span>
+          <span><i aria-hidden="true">✓</i> No location is shared with a service</span>
+        </div>
+
+        <p class="gps-permission-status" id="gpsPermissionStatus" role="status">
+          Allow location access in your browser to continue.
+        </p>
+
+        <div class="gps-pickup-preview" id="gpsPickupPreview" hidden>
+          <span class="gps-preview-pin" aria-hidden="true">⌖</span>
+          <span>
+            <small>STARTING LOCATION · GPS</small>
+            <strong id="gpsPickupLabel"></strong>
+          </span>
+        </div>
+
+        <p class="gps-address-note" id="gpsAddressNote" hidden>
+          Address lookup isn't connected in this offline demo, so pickup is shown as GPS coordinates. A geocoding service can provide a street address later.
+        </p>
+
+        <button class="gps-primary-button" id="requestGpsButton" type="button">
+          Enable my location <span aria-hidden="true">→</span>
+        </button>
+
+        <button class="gps-continue-button" id="continueToHomepage" type="button" hidden>
+          Continue to CHARDHO GO+ <span aria-hidden="true">→</span>
+        </button>
+
+        <p class="gps-required-note">
+          Location permission is required for pickup. You can retry if permission is denied or GPS is unavailable.
+        </p>
+
+      </div>
+
+      <footer class="gps-permission-footer">
+        <span>CHARDHO GO+ · Your ride starts here.</span>
+        <span>GPS coordinates stay on this device.</span>
+      </footer>
+
+    </div>
+  </section>
+
+  <!-- MAIN WEBSITE HEADER -->
+
+  <header class="site-header">
+
+    <nav class="nav container" aria-label="Main">
+
+      <div class="nav-branding">
+
+        <a class="logo" href="#home">
+          <img src="assets/icons/logo.svg" alt="" width="34" height="34">
+          CHARDHO <span>GO+</span>
+        </a>
+
+        <button
+          class="sidebar-toggle"
+          id="sidebarToggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="profileSidebar"
+          aria-label="Open rider menu"
+        >
+          <span></span><span></span><span></span>
+        </button>
+
+      </div>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        aria-expanded="false"
+        aria-controls="navMenu"
+        aria-label="Menu"
+      >
+        <span></span><span></span>
+      </button>
+
+      <ul class="nav-menu" id="navMenu">
+
+        <li><a href="#home">Home</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a class="btn btn-small" href="booking/index.html">Book a ride</a></li>
+
+        <li class="nav-profile" id="navProfile" hidden>
+
+          <button
+            class="profile-button"
+            id="profileButton"
+            type="button"
+            aria-expanded="false"
+            aria-controls="profileMenu"
+            aria-label="Open profile menu"
+          >
+            <span class="profile-avatar" id="profileAvatar" aria-hidden="true">R</span>
+            <span class="profile-name" id="profileName">Rider</span>
+            <span class="profile-chevron" aria-hidden="true">⌄</span>
+          </button>
+
+          <div class="profile-menu" id="profileMenu" hidden>
+            <p class="profile-menu-name" id="profileMenuName">Rider</p>
+            <p class="profile-menu-mobile" id="profileMenuMobile"></p>
+            <button class="profile-logout" id="logoutButton" type="button">
+              Log out <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+
+        </li>
+
+      </ul>
+
+    </nav>
+
+  </header>
+
+  <!-- RIDER PROFILE SIDEBAR -->
+
+  <button
+    class="profile-sidebar-backdrop"
+    id="profileSidebarBackdrop"
+    type="button"
+    aria-label="Close rider menu"
+    tabindex="-1"
+  ></button>
+
+  <aside
+    class="profile-sidebar"
+    id="profileSidebar"
+    aria-label="Rider profile and shortcuts"
+    aria-hidden="true"
+  >
+
+    <div class="sidebar-profile">
+
+      <div class="sidebar-avatar" id="sidebarAvatar" aria-hidden="true">R</div>
+
+      <div class="sidebar-identity">
+        <p class="sidebar-eyebrow">RIDER PROFILE</p>
+        <h2 id="sidebarName">Rider</h2>
+        <p id="sidebarMobile">+91</p>
+      </div>
+
+      <button class="sidebar-edit" id="editProfileButton" type="button" aria-label="Edit profile">
+        ✎
+      </button>
+
+    </div>
+
+    <div class="sidebar-location-card">
+      <span class="sidebar-location-pin" aria-hidden="true">⌖</span>
+
+      <div>
+        <small>GPS PICKUP</small>
+        <strong id="sidebarLocation">Waiting for location</strong>
+      </div>
+
+      <button id="changeLocationButton" type="button">Refresh</button>
+    </div>
+
+    <p class="sidebar-section-label">YOUR ACCOUNT</p>
+
+    <nav class="sidebar-links" aria-label="Rider menu">
+
+      <button type="button" data-profile-action="rides">
+        <span class="sidebar-icon" aria-hidden="true">↗</span>
+        <span>My Rides</span>
+        <span class="sidebar-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <button type="button" data-profile-action="history">
+        <span class="sidebar-icon" aria-hidden="true">◷</span>
+        <span>Ride History</span>
+        <span class="sidebar-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <button type="button" data-profile-action="refresh-location">
+        <span class="sidebar-icon" aria-hidden="true">⌖</span>
+        <span>Refresh Pickup</span>
+        <span class="sidebar-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <a href="#contact" data-sidebar-close>
+        <span class="sidebar-icon" aria-hidden="true">?</span>
+        <span>Help &amp; Support</span>
+        <span class="sidebar-arrow" aria-hidden="true">›</span>
+      </a>
+
+      <button type="button" data-profile-action="settings">
+        <span class="sidebar-icon" aria-hidden="true">⚙</span>
+        <span>Settings</span>
+        <span class="sidebar-arrow" aria-hidden="true">›</span>
+      </button>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <div class="sidebar-demo-note">
+        <span aria-hidden="true">✦</span>
+        <span>
+          GPS pickup<br>
+          <small>Coordinates are only used in this browser.</small>
+        </span>
+      </div>
+
+      <button class="sidebar-logout" id="sidebarLogoutButton" type="button">
+        <span aria-hidden="true">↪</span> Log out
+      </button>
+
+    </div>
+
+  </aside>
+
+  <!-- MAIN WEBSITE CONTENT -->
+
+  <main>
+
+    <!-- HERO SECTION -->
+
+    <section class="hero" id="home">
+
+      <div class="container hero-grid">
+
+        <div class="hero-copy">
+
+          <p class="pill">Now in Hindupur, Andhra Pradesh</p>
+
+          <h1>Chalo. Your ride is one tap from the bus stand.</h1>
+
+          <p class="lead">
+            Bikes for quick hops, autos for the market run, cabs for Lepakshi. Pick a ride, see the fare first, and go.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-ghost" href="#how">See how it works</a>
+          </div>
+
+        </div>
+
+        <div class="hero-stage" aria-hidden="true">
+          <canvas id="heroCanvas"></canvas>
+          <div class="fallback-art">🛺</div>
+        </div>
+
+      </div>
+
+    </section>
+    <!-- RIDER LIVE RIDE TRACKING BUTTON -->
+<a href="rider-ride-tracking.html" class="ride-tracking-float">
+  <span>📍</span>
+  <span>Track My Ride</span>
+</a>
+
+<!-- BOOK A RIDE - MAIN CTA -->
+<section class="main-booking-cta">
+  <div class="booking-cta-content">
+    <span class="booking-cta-tag">YOUR RIDE, YOUR WAY</span>
+
+    <h2>Ready to Go?</h2>
+
+    <p>
+      Your journey starts here. Choose your ride and
+      reach your destination with CHARDHO GO+.
+    </p>
+
+    <a href="booking/index.html" class="main-book-ride-btn">
+      <span class="book-btn-icon">🚀</span>
+
+      <span class="book-btn-text">
+        <strong>BOOK A RIDE</strong>
+        <small>Book your journey now</small>
+      </span>
+
+      <span class="book-btn-arrow">→</span>
+    </a>
+
+    <div class="booking-cta-features">
+      <span>✓ Easy Booking</span>
+      <span>✓ Multiple Rides</span>
+      <span>✓ Safe Journey</span>
+    </div>
+  </div>
+
+  <div class="booking-cta-visual">
+    <div class="booking-cta-circle"></div>
+    <div class="booking-cta-emoji">🏍️</div>
+    <div class="booking-cta-floating">GO+ YOUR WAY</div>
+  </div>
+</section>
+
+
+    <!-- SERVICES SECTION -->
+
+    <section class="section" id="services">
+
+      <div class="container">
+
+        <h2>Pick the ride that fits the trip</h2>
+
+        <p class="section-intro">
+          Three vehicle types, one clear price before you confirm.
+        </p>
+
+        <div class="service-grid">
+
+          <article class="service service-bike">
+            <h3>Bike</h3>
+            <p>Solo trips through busy streets. Fastest and lightest on your wallet.</p>
+            <p class="service-meta">From ₹30 · 1 seat</p>
+          </article>
+
+          <article class="service service-auto">
+            <h3>Auto</h3>
+            <p>The everyday choice for shopping, school runs and station drops.</p>
+            <p class="service-meta">From ₹50 · 3 seats</p>
+          </article>
+
+          <article class="service service-cab">
+            <h3>Cab</h3>
+            <p>Air-conditioned comfort for families, luggage and longer routes.</p>
+            <p class="service-meta">From ₹90 · 4 seats</p>
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- HOW IT WORKS -->
+
+    <section class="section section-tint" id="how">
+
+      <div class="container">
+
+        <h2>Book in three steps</h2>
+
+        <ol class="steps">
+
+          <li>
+            <h3>Set your route</h3>
+            <p>Choose where you are and where you are going.</p>
+          </li>
+
+          <li>
+            <h3>Choose a vehicle</h3>
+            <p>Compare bike, auto and cab with the fare shown upfront.</p>
+          </li>
+
+          <li>
+            <h3>Confirm the ride</h3>
+            <p>Review the details and confirm your booking.</p>
+          </li>
+
+        </ol>
+
+      </div>
+
+    </section>
+
+    <!-- WHY CHOOSE US -->
+
+    <section class="section" id="why">
+
+      <div class="container">
+
+        <h2>Why riders pick CHARDHO GO+</h2>
+
+        <div class="why-grid">
+
+          <article>
+            <h3>Built for safety</h3>
+            <p>Share your trip with someone you trust and reach help quickly from inside the ride screen.</p>
+          </article>
+
+          <article>
+            <h3>Convenient by design</h3>
+            <p>Local landmarks, short forms and a booking flow that works on a small phone screen.</p>
+          </article>
+
+          <article>
+            <h3>Affordable fares</h3>
+            <p>Simple per-kilometre pricing with a minimum fare, shown before you commit.</p>
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- BOOKING SECTION -->
+
+    <section class="section booking" id="book">
+
+      <div class="container booking-grid">
+
+        <div>
+
+          <h2>This section is for estimating purposes only.
+    The displayed estimates are not final booking details.
+</h2>
+
+          <p class="section-intro" id="bookingLocationIntro">
+            Pickup is detected from your device. Search a destination suggestion for a clearly labelled demo estimate.
+          </p>
+
+          <div class="fare-card" id="fareSummary" aria-live="polite"></div>
+
+          <p class="booking-service-status" id="bookingServiceStatus" role="status">
+            Distance, time and fare are demo estimates, not road routing.
+          </p>
+
+        </div>
+
+        <form class="booking-form" id="bookingForm" novalidate>
+
+          <datalist id="destinationList"></datalist>
+
+          <div class="field">
+
+            <label for="pickup">Starting Location (Pickup)</label>
+
+            <div class="pickup-control">
+
+              <input
+                id="pickup"
+                autocomplete="off"
+                placeholder="Waiting for GPS location"
+                readonly
+                aria-describedby="pickupError pickupHint"
+              >
+
+              <button
+                type="button"
+                class="pickup-refresh"
+                id="refreshPickupLocation"
+                aria-label="Refresh current pickup location"
+                title="Refresh current location"
+              >↻</button>
+
+            </div>
+
+            <small class="field-hint" id="pickupHint">
+              GPS coordinates only. Street address lookup is not connected in this offline demo.
+            </small>
+
+            <p class="error" id="pickupError"></p>
+
+          </div>
+
+          <div class="field">
+
+            <label for="drop">Destination (Drop Location)</label>
+
+            <input
+              id="drop"
+              list="destinationList"
+              autocomplete="off"
+              placeholder="Search or enter a destination"
+              aria-describedby="dropError destinationHint"
+            >
+
+            <small class="field-hint" id="destinationHint">
+              Offline suggestions have demo coordinates; live place search is not connected.
+            </small>
+
+            <p class="error" id="dropError"></p>
+
+          </div>
+
+          <fieldset class="vehicles">
+
+            <legend>Vehicle</legend>
+
+            <div class="vehicle-options" id="vehicleOptions"></div>
+
+          </fieldset>
+
+          <button class="btn btn-block" type="submit">
+            Confirm booking
+          </button>
+
+        </form>
+
+      </div>
+
+    </section>
+
+    <!-- SAFETY SECTION -->
+
+    <section class="section safety" id="safety">
+
+      <div class="container safety-grid">
+
+        <div>
+          <h2>Safety travels with you</h2>
+
+          <p class="section-intro">
+            Two tools planned for every ride. In this preview they show how the screens will look.
+          </p>
+        </div>
+
+        <article class="safety-card">
+          <h3>SOS button</h3>
+          <p>One press to alert your trusted contacts and emergency services.</p>
+          <button class="btn btn-sos" id="sosButton" type="button">
+            Try SOS preview
+          </button>
+        </article>
+
+        <article class="safety-card">
+          <h3>Share your ride</h3>
+          <p>Send trip details to family so they know where you are headed and when to expect you.</p>
+        </article>
+
+      </div>
+
+    </section>
+
+    <!-- ABOUT SECTION -->
+
+    <section class="section section-tint" id="about">
+
+      <div class="container narrow">
+
+        <h2>About CHARDHO GO+</h2>
+
+        <p>
+          CHARDHO GO+ is a ride-booking platform designed for the way smaller cities move. We are starting in Hindupur, Andhra Pradesh, with simple local rides and fair, visible pricing, and we will grow one town at a time.
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- CONTACT SECTION -->
+
+    <section class="section" id="contact">
+
+      <div class="container contact-grid">
+
+        <div>
+
+          <h2>Talk to us</h2>
+
+          <p class="section-intro">
+            Questions about rides, driver partnerships or the launch in Hindupur.
+          </p>
+
+          <ul class="contact-list">
+            <li>Service area: Hindupur, Andhra Pradesh</li>
+            <li>Email: hello@chardhogo.example</li>
+            <li>Phone: +91 00000 00000</li>
+          </ul>
+
+        </div>
+
+        <form class="contact-form" id="contactForm" novalidate>
+
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" autocomplete="name">
+            <p class="error" id="nameError"></p>
+          </div>
+
+          <div class="field">
+            <label for="phone">Mobile number</label>
+            <input id="phone" name="phone" inputmode="numeric" maxlength="10" autocomplete="tel">
+            <p class="error" id="phoneError"></p>
+          </div>
+
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="4"></textarea>
+            <p class="error" id="messageError"></p>
+          </div>
+
+          <button class="btn" type="submit">Send enquiry</button>
+
+          <p class="status" id="contactStatus" role="status"></p>
+
+        </form>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+
+  <footer class="footer">
+
+    <div class="container footer-grid">
+
+      <a class="logo" href="#home">
+        <img src="assets/icons/logo.svg" alt="" width="34" height="34">
+        CHARDHO <span>GO+</span>
+      </a>
+
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#safety">Safety</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <p>
+        Hindupur, Andhra Pradesh<br>
+        chardhogo+@gmail.com
+      </p>
+
+    </div>
+
+    <p class="copyright container">
+      © <span id="year"></span> CHARDHO GO+. All rights reserved.
+    </p>
+
+  </footer>
+
+  <!-- BOOKING DIALOG -->
+
+  <dialog id="confirmDialog">
+
+    <h2>Booking preview</h2>
+
+    <dl class="details" id="confirmDetails"></dl>
+
+    <p class="status">
+      This is a front-end preview. No driver has been assigned, no payment is taken and nothing is tracked.
+    </p>
+
+    <button class="btn" data-close type="button">Done</button>
+
+  </dialog>
+
+  <!-- SOS DIALOG -->
+
+  <dialog id="sosDialog">
+
+    <h2>SOS preview</h2>
+
+    <p>
+      In the live app this will share your location with trusted contacts and show the emergency number 112. Nothing is sent from this preview.
+    </p>
+
+    <button class="btn" data-close type="button">Close</button>
+
+  </dialog>
+
+  <!-- PROFILE EDIT DIALOG -->
+
+  <dialog class="profile-dialog" id="profileEditDialog" aria-labelledby="profileEditTitle">
+
+    <h2 id="profileEditTitle">Edit profile</h2>
+
+    <p class="profile-dialog-intro">
+      Update your demo rider details.
+    </p>
+
+    <form id="profileEditForm" novalidate>
+
+      <div class="field">
+        <label for="profileEditName">Full name</label>
+        <input id="profileEditName" name="name" maxlength="80" autocomplete="name">
+        <p class="error" id="profileEditNameError"></p>
+      </div>
+
+      <div class="field">
+        <label for="profileEditEmail">Email</label>
+        <input id="profileEditEmail" name="email" type="email" maxlength="254" autocomplete="email">
+        <p class="error" id="profileEditEmailError"></p>
+      </div>
+
+      <div class="field">
+        <label for="profileEditMobile">Mobile number</label>
+        <input id="profileEditMobile" name="mobile" readonly>
+        <small class="profile-readonly-note">
+          Mobile number cannot be changed in this demo.
+        </small>
+      </div>
+
+      <div class="profile-dialog-actions">
+        <button class="btn btn-ghost" data-close type="button">Cancel</button>
+        <button class="btn" type="submit">Save changes</button>
+      </div>
+
+    </form>
+
+  </dialog>
+
+  <!-- PROFILE FEATURE DIALOG -->
+
+  <dialog class="profile-dialog" id="profileFeatureDialog" aria-labelledby="profileFeatureTitle">
+
+    <h2 id="profileFeatureTitle"></h2>
+
+    <div id="profileFeatureContent"></div>
+
+    <button class="btn" data-close type="button">Done</button>
+
+  </dialog>
+
+  <!-- PROFILE SETTINGS DIALOG -->
+
+  <dialog class="profile-dialog" id="profileSettingsDialog" aria-labelledby="profileSettingsTitle">
+
+    <h2 id="profileSettingsTitle">Settings</h2>
+
+    <p class="profile-dialog-intro">
+      Adjust how this preview feels on your device.
+    </p>
+
+    <label class="motion-setting">
+      <span>
+        <strong>Reduce motion</strong>
+        <small>Limit decorative transitions and animations.</small>
+      </span>
+      <input id="reduceMotionToggle" type="checkbox">
+    </label>
+
+    <p class="profile-setting-status" id="motionStatus" role="status"></p>
+
+    <button class="btn" data-close type="button">Done</button>
+
+  </dialog>
+
+  <!-- LOGOUT SESSION CLEANUP -->
+
+  <script>
+    // On logout, also clear the Supabase session saved by riderlogin.html.
+    document.addEventListener("click", function (e) {
+      if (
+        e.target.closest &&
+        e.target.closest("#logoutButton, #sidebarLogoutButton")
+      ) {
+        Object.keys(localStorage).forEach(function (k) {
+          if (/^sb-.+-auth-token$/.test(k)) {
+            localStorage.removeItem(k);
+          }
+        });
+      }
+    }, true);
+  </script>
+
+  <!-- EXISTING PROJECT SCRIPTS - PRESERVED -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+  <script src="js/data.js"></script>
+<script src="js/booking.js"></script>
+<script src="js/app.js"></script>
+<script src="js/hero3d.js"></script>
+<script src="js/scene-effects.js"></script>
+
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/profile-sidebar.js"></script>
+
+<script src="js/gps-location.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/login.js"></script>
+<script src="js/auth3d.js"></script>
+<script src="js/driver-login.js"></script>
+<script src="js/start.js"></script>
+
+</body>
+</html>

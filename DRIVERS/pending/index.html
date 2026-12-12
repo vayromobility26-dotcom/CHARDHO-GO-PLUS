@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approval Pending | CHARDHO GO+</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #f4f6fb;
+      font-family: "Hanken Grotesk", sans-serif;
+      color: #0f1b3d;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: white;
+      padding: 42px 28px;
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(15, 27, 61, 0.09);
+    }
+
+    .logo {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 27px;
+      font-weight: 800;
+      margin-bottom: 32px;
+    }
+
+    .logo span {
+      color: #ffb30f;
+    }
+
+    .icon {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff4d8;
+      font-size: 42px;
+    }
+
+    h1 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 27px;
+      margin-bottom: 14px;
+    }
+
+    p {
+      color: #68738b;
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .status {
+      display: inline-block;
+      background: #fff4d8;
+      color: #9b6900;
+      padding: 9px 18px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 25px;
+    }
+
+    .note {
+      background: #f5f7fb;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      color: #68738b;
+      line-height: 1.6;
+    }
+
+    button {
+      margin-top: 24px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #0f1b3d;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1b2d5c;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <div class="logo">CHARDHO <span>GO+</span></div>
+
+    <div class="icon">⏳</div>
+
+    <h1>Account Under Review</h1>
+
+    <p>
+      Your KYC documents have been submitted successfully.
+      Our admin team is currently reviewing your documents.
+    </p>
+
+    <div class="status">● Approval Pending</div>
+
+    <div class="note">
+      Your driver dashboard will become available once
+      your account is approved. Please check again later.
+    </div>
+
+    <button onclick="location.href='../login/index.html'">
+      Back to Login
+    </button>
+  </main>
+</body>
+</html>

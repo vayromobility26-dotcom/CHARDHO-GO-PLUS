@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+
+  <title>Book a Ride | CHARDHO GO+</title>
+
+  <link rel="stylesheet" href="booking.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="booking-header">
+    <a href="../index.html" class="brand">
+      <span class="brand-icon">GO+</span>
+      <span>CHARDHO <strong>GO+</strong></span>
+    </a>
+
+    <nav class="header-nav">
+      <a href="../index.html">Home</a>
+      <a href="#booking">Book a Ride</a>
+      <a href="#safety">Safety</a>
+    </nav>
+
+    <a href="../index.html" class="back-home">Back to Home</a>
+  </header>
+
+
+  <!-- MAIN BOOKING SECTION -->
+  <main class="booking-container" id="booking">
+
+    <section class="booking-intro">
+      <span class="eyebrow">YOUR CITY. YOUR RIDE.</span>
+      <h1>Where would you like to go?</h1>
+      <p>Book your ride in a few simple steps.</p>
+    </section>
+
+
+    <div class="booking-layout">
+
+      <!-- LEFT: LOCATION AND VEHICLE -->
+      <section class="booking-panel">
+
+        <div class="section-heading">
+          <div>
+            <span class="step-label">STEP 01</span>
+            <h2>Trip Details</h2>
+          </div>
+          <span class="live-label">● Ready to book</span>
+        </div>
+
+
+        <!-- PICKUP -->
+        <div class="location-fields">
+
+          <div class="location-field">
+            <span class="location-dot pickup-dot"></span>
+
+            <div class="field-content">
+              <label for="pickupLocation">Pickup Location</label>
+              <input
+                type="text"
+                id="pickupLocation"
+                placeholder="Enter pickup location"
+                autocomplete="off"
+              >
+            </div>
+
+            <button type="button" class="location-action" id="useCurrentLocation">
+              ◎
+            </button>
+          </div>
+
+
+          <div class="location-connector"></div>
+
+
+          <!-- DESTINATION -->
+          <div class="location-field">
+            <span class="location-dot destination-dot"></span>
+
+            <div class="field-content">
+              <label for="destinationLocation">Drop Location</label>
+              <input
+                type="text"
+                id="destinationLocation"
+                placeholder="Where to?"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+
+        </div>
+
+
+        <!-- MAP -->
+        <div class="map-container" id="bookingMap">
+          <div class="map-placeholder">
+            <span class="map-icon">⌖</span>
+            <h3>Your trip map</h3>
+            <p>Your pickup and destination route will appear here.</p>
+          </div>
+        </div>
+
+
+        <!-- RIDE TYPE -->
+        <div class="section-heading vehicle-heading">
+          <div>
+            <span class="step-label">STEP 02</span>
+            <h2>Choose Your Ride</h2>
+          </div>
+        </div>
+
+
+        <div class="vehicle-options">
+
+          <button type="button" class="vehicle-card active" data-vehicle="bike">
+            <span class="vehicle-icon">🏍️</span>
+            <span class="vehicle-name">Bike</span>
+            <span class="vehicle-info">Quick & affordable</span>
+            <span class="vehicle-fare" id="bikeFare">--</span>
+          </button>
+
+          <button type="button" class="vehicle-card" data-vehicle="auto">
+            <span class="vehicle-icon">🛺</span>
+            <span class="vehicle-name">Auto</span>
+            <span class="vehicle-info">Comfortable ride</span>
+            <span class="vehicle-fare" id="autoFare">--</span>
+          </button>
+
+          <button type="button" class="vehicle-card" data-vehicle="mini">
+            <span class="vehicle-icon">🚗</span>
+            <span class="vehicle-name">Mini Cab</span>
+            <span class="vehicle-info">Everyday travel</span>
+            <span class="vehicle-fare" id="miniFare">--</span>
+          </button>
+
+          <button type="button" class="vehicle-card" data-vehicle="sedan">
+            <span class="vehicle-icon">🚘</span>
+            <span class="vehicle-name">Sedan</span>
+            <span class="vehicle-info">Extra comfort</span>
+            <span class="vehicle-fare" id="sedanFare">--</span>
+          </button>
+
+        </div>
+
+
+        <!-- BOOKING TIME -->
+        <div class="section-heading schedule-heading">
+          <div>
+            <span class="step-label">STEP 03</span>
+            <h2>When do you need a ride?</h2>
+          </div>
+        </div>
+
+        <div class="ride-time-options">
+          <label class="time-option active">
+            <input type="radio" name="rideTime" value="now" checked>
+            <span>⚡</span>
+            <span>
+              <strong>Ride Now</strong>
+              <small>Get a ride immediately</small>
+            </span>
+          </label>
+
+          <label class="time-option">
+            <input type="radio" name="rideTime" value="schedule">
+            <span>📅</span>
+            <span>
+              <strong>Schedule Ride</strong>
+              <small>Choose a future time</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="schedule-fields" id="scheduleFields" hidden>
+          <div>
+            <label for="scheduleDate">Date</label>
+            <input type="date" id="scheduleDate">
+          </div>
+
+          <div>
+            <label for="scheduleTime">Time</label>
+            <input type="time" id="scheduleTime">
+          </div>
+        </div>
+
+
+        <!-- PAYMENT -->
+        <div class="section-heading payment-heading">
+          <div>
+            <span class="step-label">STEP 04</span>
+            <h2>Payment Method</h2>
+          </div>
+        </div>
+
+        <div class="payment-options">
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="cash" checked>
+            <span>💵</span>
+            <strong>Cash</strong>
+          </label>
+
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="online">
+            <span>📱</span>
+            <strong>Online Payment</strong>
+          </label>
+        </div>
+
+      </section>
+
+
+      <!-- RIGHT: BOOKING SUMMARY -->
+      <aside class="booking-summary">
+
+        <div class="summary-top">
+          <span class="step-label">YOUR BOOKING</span>
+          <h2>Ride Summary</h2>
+          <p>Review your trip details before booking.</p>
+        </div>
+
+
+        <div class="summary-route">
+          <div class="summary-point">
+            <span class="summary-dot pickup-dot"></span>
+            <div>
+              <small>Pickup</small>
+              <strong id="summaryPickup">Not selected</strong>
+            </div>
+          </div>
+
+          <div class="summary-line"></div>
+
+          <div class="summary-point">
+            <span class="summary-dot destination-dot"></span>
+            <div>
+              <small>Destination</small>
+              <strong id="summaryDestination">Not selected</strong>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="summary-divider"></div>
+
+
+        <div class="summary-vehicle">
+          <span class="summary-vehicle-icon" id="summaryVehicleIcon">🏍️</span>
+          <div>
+            <strong id="summaryVehicle">Bike</strong>
+            <small id="summaryVehicleInfo">Quick & affordable</small>
+          </div>
+        </div>
+
+
+        <div class="fare-details">
+          <div>
+            <span>Estimated Distance</span>
+            <strong id="summaryDistance">-- km</strong>
+          </div>
+
+          <div>
+            <span>Estimated Duration</span>
+            <strong id="summaryDuration">-- min</strong>
+          </div>
+
+          <div>
+            <span>Ride Fare</span>
+            <strong id="summaryFare">₹ --</strong>
+          </div>
+        </div>
+
+
+        <div class="total-fare">
+          <span>Estimated Total</span>
+          <strong id="totalFare">₹ --</strong>
+        </div>
+
+        <button type="button" class="book-button" id="bookRideButton">
+          Confirm & Book Ride
+          <span>→</span>
+        </button>
+
+        <p class="booking-note">
+          🔒 Your booking details are protected.
+        </p>
+
+      </aside>
+
+    </div>
+
+  </main>
+
+
+  <!-- SAFETY -->
+  <section class="safety-section" id="safety">
+    <div>
+      <span class="step-label">TRAVEL WITH CONFIDENCE</span>
+      <h2>Your Safety Matters.</h2>
+      <p>Ride verification, emergency assistance and trip tracking.</p>
+    </div>
+
+    <div class="safety-features">
+      <span>🛡️ Verified Drivers</span>
+      <span>🆘 Emergency Support</span>
+      <span>📍 Trip Tracking</span>
+    </div>
+  </section>
+
+
+  <!-- FOOTER -->
+  <footer class="booking-footer">
+    <p>© 2026 CHARDHO GO+. All rights reserved.</p>
+    <a href="../index.html">Back to Home</a>
+  </footer>
+
+
+  <!-- JAVASCRIPT -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="booking.js"></script>
+</body>
+</html>
