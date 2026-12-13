@@ -39,31 +39,31 @@
 
   const mapContainer = document.getElementById("bookingMap");
 
-  // 3. VEHICLE DETAILS
+  // 3. VEHICLE DETAILS - FIXED RATES
   const vehicles = {
     bike: {
       name: "Bike",
       icon: "🏍️",
       info: "Quick & affordable",
-      rate: 13
+      rate: 9
     },
     auto: {
       name: "Auto",
       icon: "🛺",
       info: "Comfortable ride",
-      rate: 19
+      rate: 16
     },
     mini: {
       name: "Mini Cab",
       icon: "🚗",
       info: "Everyday travel",
-      rate: 22
+      rate: 12
     },
     sedan: {
       name: "Sedan",
       icon: "🚘",
       info: "Extra comfort",
-      rate: 25
+      rate: 12
     }
   };
 
@@ -123,7 +123,7 @@
     return true;
   }
 
-  // 6. UPDATE SUMMARY
+  // 6. UPDATE SUMMARY AND FARE
   function updateSummary() {
     const pickup = pickupInput.value.trim();
     const destination = destinationInput.value.trim();
@@ -362,9 +362,9 @@
 
       // Redirect to rider tracking page.
       setTimeout(() => {
-  window.location.href =
-    `../rider-ride-tracking.html?${params.toString()}`;
-}, 1800);
+        window.location.href =
+          `../rider-ride-tracking.html?${params.toString()}`;
+      }, 1800);
 
     } catch (error) {
       console.error("BOOKING ERROR:", error);
