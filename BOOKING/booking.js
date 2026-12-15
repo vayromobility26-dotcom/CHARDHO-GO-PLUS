@@ -9,10 +9,8 @@
 
   // 1. SUPABASE CONNECTION
   const SUPABASE_URL = "https://rrasauysnqgkktdctdrb.supabase.co";
-
-  const SUPABASE_ANON_KEY =
-    "sb_publishable_yV_98zoGmCj51BebHYGDVg_27ot9X9HX";
-
+  const SUPABASE_ANON_KEY = "sb_publishable_yV_98zoGmCj51BebHYGDVg_27ot9XHX";
+  
   const client = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY
