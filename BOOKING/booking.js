@@ -243,6 +243,7 @@
           }
         }
       );
+      console.log("DISTANCE API RESPONSE:", data);
 
       if (error) {
         throw new Error(
