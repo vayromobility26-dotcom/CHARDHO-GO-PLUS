@@ -34,13 +34,8 @@
   camera.position.set(0, 0, 11);
   camera.lookAt(0, 0, 0);
 
-  // -----------------------------------------
   // LIGHTING
-  // -----------------------------------------
-
-  scene.add(
-    new THREE.AmbientLight(0x91baff, 0.9)
-  );
+  scene.add(new THREE.AmbientLight(0x91baff, 0.9));
 
   const goldLight = new THREE.PointLight(0xffb30f, 2.2, 25);
   goldLight.position.set(-4, 3, 3);
@@ -54,10 +49,7 @@
   blueLight.position.set(0, 4, -3);
   scene.add(blueLight);
 
-  // -----------------------------------------
-  // ORIGINAL CHARDHO GO+ VEHICLE IMAGES
-  // -----------------------------------------
-
+  // ORIGINAL VEHICLE IMAGES - NO RINGS
   const vehicleGroup = new THREE.Group();
   scene.add(vehicleGroup);
 
@@ -65,7 +57,6 @@
 
   const vehicles = [
     {
-      name: "bike",
       path: "assets/bike.png",
       x: -4.1,
       y: 0.2,
@@ -76,7 +67,6 @@
       speed: 0.55
     },
     {
-      name: "car",
       path: "assets/car.png",
       x: 0,
       y: -0.7,
@@ -87,7 +77,6 @@
       speed: 0.38
     },
     {
-      name: "auto",
       path: "assets/auto (1).png",
       x: 4.1,
       y: 0.3,
@@ -121,52 +110,40 @@
           transparent: true,
           opacity: 0.22,
           depthWrite: false,
-          side: THREE.DoubleSide,
-          color: 0xffffff
+          side: THREE.DoubleSide
         });
 
         const mesh = new THREE.Mesh(geometry, material);
 
-        mesh.position.set(
-          vehicle.x,
-          vehicle.y,
-          vehicle.z
-        );
-
-        mesh.rotation.z = vehicle.rotation;
-
         mesh.userData = {
           originalX: vehicle.x,
           originalY: vehicle.y,
+          originalZ: vehicle.z,
+          originalRotation: vehicle.rotation,
           speed: vehicle.speed,
           phase: index * 2.1
         };
 
+        mesh.position.set(vehicle.x, vehicle.y, vehicle.z);
+        mesh.rotation.z = vehicle.rotation;
+
         vehicleGroup.add(mesh);
         vehicleMeshes.push(mesh);
+
+        resize();
       },
       undefined,
       function (error) {
-        console.warn(
-          "Unable to load vehicle image:",
-          vehicle.path,
-          error
-        );
+        console.warn("Unable to load vehicle image:", vehicle.path, error);
       }
     );
   });
 
-  // -----------------------------------------
   // STAR PARTICLES
-  // -----------------------------------------
-
   const starCount = 180;
-
   const starGeometry = new THREE.BufferGeometry();
-
   const starPositions = new Float32Array(starCount * 3);
   const starColors = new Float32Array(starCount * 3);
-  const starSizes = new Float32Array(starCount);
 
   const gold = new THREE.Color(0xffc84b);
   const blue = new THREE.Color(0x83b5ff);
@@ -180,17 +157,13 @@
     starPositions[i3 + 2] = (Math.random() - 0.5) * 12 - 4;
 
     const choice = Math.random();
-
     const selectedColor =
       choice < 0.55 ? gold :
-      choice < 0.8 ? blue :
-      green;
+      choice < 0.8 ? blue : green;
 
     starColors[i3] = selectedColor.r;
     starColors[i3 + 1] = selectedColor.g;
     starColors[i3 + 2] = selectedColor.b;
-
-    starSizes[i] = Math.random() * 0.055 + 0.018;
   }
 
   starGeometry.setAttribute(
@@ -212,17 +185,10 @@
     depthWrite: false
   });
 
-  const stars = new THREE.Points(
-    starGeometry,
-    starMaterial
-  );
-
+  const stars = new THREE.Points(starGeometry, starMaterial);
   scene.add(stars);
 
-  // -----------------------------------------
   // SOFT GLOW PARTICLES
-  // -----------------------------------------
-
   const glowCount = 45;
   const glowGeometry = new THREE.BufferGeometry();
   const glowPositions = new Float32Array(glowCount * 3);
@@ -246,16 +212,11 @@
     depthWrite: false
   });
 
-  const glowParticles = new THREE.Points(
-    glowGeometry,
-    glowMaterial
-  );
-
+  const glowParticles = new THREE.Points(glowGeometry, glowMaterial);
   scene.add(glowParticles);
 
-  // -----------------------------------------
   // RESPONSIVE RESIZE
-  // -----------------------------------------
+  let isMobile = false;
 
   function resize() {
     const width = backdrop.clientWidth;
@@ -263,69 +224,48 @@
 
     if (!width || !height) return;
 
+    isMobile = width <= 600;
+
     renderer.setSize(width, height, false);
 
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-
-    const isMobile = width <= 600;
+    camera.position.z = isMobile ? 13 : 11;
 
     vehicleMeshes.forEach((mesh, index) => {
+      const data = mesh.userData;
+
       if (isMobile) {
         mesh.material.opacity = 0.15;
+        mesh.scale.setScalar(index === 1 ? 0.78 : 0.72);
 
-        if (index === 0) {
-          mesh.position.x = -2.5;
-          mesh.position.y = 1.8;
-          mesh.scale.setScalar(0.72);
-        }
+        mesh.position.x = index === 0 ? -2.5 :
+                          index === 1 ? 0 : 2.5;
 
-        if (index === 1) {
-          mesh.position.x = 0;
-          mesh.position.y = -0.2;
-          mesh.scale.setScalar(0.78);
-        }
-
-        if (index === 2) {
-          mesh.position.x = 2.5;
-          mesh.position.y = 1.7;
-          mesh.scale.setScalar(0.72);
-        }
+        mesh.position.y = index === 1 ? -0.2 : 1.7;
       } else {
         mesh.material.opacity = 0.22;
         mesh.scale.setScalar(1);
-
-        mesh.position.x = mesh.userData.originalX;
-        mesh.position.y = mesh.userData.originalY;
+        mesh.position.x = data.originalX;
+        mesh.position.y = data.originalY;
       }
     });
-
-    camera.position.z = isMobile ? 13 : 11;
   }
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(backdrop);
-
   resize();
 
-  // -----------------------------------------
   // VISIBILITY CONTROL
-  // -----------------------------------------
-
   let visible = true;
 
-  const visibilityObserver = new IntersectionObserver(
-    function (entries) {
-      visible = entries[0].isIntersecting;
-    }
-  );
+  const visibilityObserver = new IntersectionObserver(function (entries) {
+    visible = entries[0].isIntersecting;
+  });
 
   visibilityObserver.observe(backdrop);
 
-  // -----------------------------------------
   // ANIMATION
-  // -----------------------------------------
-
   const clock = new THREE.Clock();
 
   function animate() {
@@ -336,29 +276,34 @@
     const time = clock.getElapsedTime();
 
     if (!reduceMotion) {
-      // Floating original vehicle images
       vehicleMeshes.forEach((mesh) => {
         const data = mesh.userData;
 
-        mesh.position.y =
-          data.originalY +
-          Math.sin(time * data.speed + data.phase) * 0.20;
+        const baseX = isMobile
+          ? (vehicleMeshes.indexOf(mesh) === 0 ? -2.5 :
+             vehicleMeshes.indexOf(mesh) === 1 ? 0 : 2.5)
+          : data.originalX;
+
+        const baseY = isMobile
+          ? (vehicleMeshes.indexOf(mesh) === 1 ? -0.2 : 1.7)
+          : data.originalY;
 
         mesh.position.x =
-          mesh.position.x +
-          Math.sin(time * 0.25 + data.phase) * 0.0015;
+          baseX + Math.sin(time * 0.25 + data.phase) * 0.12;
+
+        mesh.position.y =
+          baseY + Math.sin(time * data.speed + data.phase) * 0.20;
 
         mesh.rotation.z =
-          Math.sin(time * 0.3 + data.phase) * 0.035;
+          data.originalRotation +
+          Math.sin(time * 0.3 + data.phase) * 0.025;
       });
-      // Star movement
+
       const positions = starGeometry.attributes.position.array;
 
       for (let i = 0; i < starCount; i++) {
         const yIndex = i * 3 + 1;
-
-        positions[yIndex] +=
-          Math.sin(time * 0.5 + i) * 0.0015;
+        positions[yIndex] += Math.sin(time * 0.5 + i) * 0.0015;
 
         if (positions[yIndex] > 8) {
           positions[yIndex] = -8;
@@ -370,7 +315,6 @@
       stars.rotation.y = Math.sin(time * 0.08) * 0.08;
       glowParticles.rotation.z = time * 0.008;
 
-      // Gentle camera movement
       camera.position.x = Math.sin(time * 0.12) * 0.18;
       camera.position.y = Math.cos(time * 0.15) * 0.10;
       camera.lookAt(0, 0, 0);
@@ -381,10 +325,7 @@
 
   animate();
 
-  // -----------------------------------------
   // CLEANUP
-  // -----------------------------------------
-
   window.addEventListener("beforeunload", function () {
     resizeObserver.disconnect();
     visibilityObserver.disconnect();
@@ -406,5 +347,4 @@
 
     renderer.dispose();
   });
-
 })();
