@@ -456,3 +456,142 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   .section-reveal, .hero::before { animation: none !important; transition: none !important; }
   .section-reveal { opacity: 1; transform: none; }
 }
+
+/* =========================================
+   CHARDHO GO+ PREMIUM 3D AUTH BACKGROUND
+========================================= */
+
+.auth-screen {
+  isolation: isolate;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(36, 77, 145, .28), transparent 48%),
+    radial-gradient(ellipse at 12% 85%, rgba(31, 157, 107, .20), transparent 38%),
+    radial-gradient(ellipse at 90% 12%, rgba(255, 179, 15, .15), transparent 35%),
+    linear-gradient(135deg, #050b20 0%, #0b1431 48%, #101e43 100%);
+}
+
+.auth-backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(44, 83, 155, .13), transparent 55%);
+}
+
+.auth-3d-canvas {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.auth-shell {
+  position: relative;
+  z-index: 2;
+}
+
+.auth-topbar,
+.auth-content,
+.auth-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.auth-orbit {
+  z-index: 1;
+  border-color: rgba(120, 170, 255, .12);
+  box-shadow: 0 0 35px rgba(65, 125, 255, .04);
+}
+
+.auth-orbit-one {
+  border-color: rgba(255, 179, 15, .10);
+}
+
+.auth-orbit-two {
+  border-color: rgba(31, 157, 107, .13);
+}
+
+.auth-route {
+  z-index: 1;
+  border-color: rgba(255, 179, 15, .15);
+  box-shadow: 0 0 30px rgba(255, 179, 15, .04);
+}
+
+/* Premium glass effect for login choice card */
+.auth-card {
+  position: relative;
+  z-index: 3;
+}
+
+/* Keep login buttons clearly visible */
+.auth-tabs {
+  position: relative;
+  z-index: 4;
+  border-color: rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .07);
+  backdrop-filter: blur(14px);
+}
+
+.auth-tab {
+  color: #fff;
+}
+
+.auth-tab:hover {
+  background: rgba(255, 255, 255, .13);
+}
+
+.auth-tab.active {
+  color: #101827;
+}
+
+/* Soft background glow */
+.auth-screen::after {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 35%, rgba(2, 7, 22, .30) 100%);
+}
+
+/* Mobile background */
+@media (max-width: 600px) {
+  .auth-backdrop {
+    opacity: .85;
+  }
+
+  .auth-orbit-one {
+    left: -65%;
+    top: 15%;
+  }
+
+  .auth-orbit-two {
+    right: -55%;
+    top: -20%;
+  }
+
+  .auth-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .auth-card {
+    position: relative;
+    z-index: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-orbit,
+  .auth-route {
+    animation: none !important;
+  }
+}
