@@ -10,21 +10,26 @@
 
   <link rel="stylesheet" href="booking.css">
 
-  <!-- Leaflet map library -->
+  <!-- Leaflet Map CSS -->
   <link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"
-  crossorigin="anonymous"
-  referrerpolicy="no-referrer"
-/>
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  >
 
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
 </head>
 
 <body>
 
+  <!-- HEADER -->
   <header class="booking-header">
     <a href="../index.html" class="brand">
       <span class="brand-icon">GO+</span>
@@ -40,6 +45,7 @@
     <a href="../index.html#home" class="back-home">Back to Home</a>
   </header>
 
+  <!-- BOOKING MAIN -->
   <main class="booking-container" id="booking">
 
     <section class="booking-intro">
@@ -50,8 +56,10 @@
 
     <div class="booking-layout">
 
+      <!-- BOOKING FORM -->
       <section class="booking-panel">
 
+        <!-- STEP 01 -->
         <div class="section-heading">
           <div>
             <span class="step-label">STEP 01</span>
@@ -62,11 +70,13 @@
 
         <div class="location-fields">
 
+          <!-- PICKUP -->
           <div class="location-field">
             <span class="location-dot pickup-dot"></span>
 
             <div class="field-content">
               <label for="pickupLocation">Pickup Location</label>
+
               <input
                 type="text"
                 id="pickupLocation"
@@ -75,13 +85,20 @@
               >
             </div>
 
-            <button type="button" class="location-action" id="useCurrentLocation" aria-label="Use current pickup location">
+            <button
+              type="button"
+              class="location-action"
+              id="useCurrentLocation"
+              aria-label="Use current pickup location"
+              title="Use current location"
+            >
               ◎
             </button>
           </div>
 
           <div class="location-connector"></div>
 
+          <!-- DESTINATION -->
           <div class="location-field destination-field">
             <span class="location-dot destination-dot"></span>
 
@@ -89,6 +106,7 @@
               <label for="destinationLocation">Drop Location</label>
 
               <div class="destination-input-row">
+
                 <input
                   type="text"
                   id="destinationLocation"
@@ -100,15 +118,19 @@
                   type="button"
                   class="map-select-button"
                   id="openDestinationMap"
+                  aria-label="Select destination on map"
                 >
-                  <span>📍</span> Select on Map
+                  <span>📍</span>
+                  Select on Map
                 </button>
+
               </div>
             </div>
           </div>
 
         </div>
 
+        <!-- STEP 02 -->
         <div class="section-heading vehicle-heading">
           <div>
             <span class="step-label">STEP 02</span>
@@ -118,28 +140,44 @@
 
         <div class="vehicle-options">
 
-          <button type="button" class="vehicle-card active" data-vehicle="bike">
+          <button
+            type="button"
+            class="vehicle-card active"
+            data-vehicle="bike"
+          >
             <span class="vehicle-icon">🏍️</span>
             <span class="vehicle-name">Bike</span>
             <span class="vehicle-info">Quick & affordable</span>
             <span class="vehicle-fare" id="bikeFare">--</span>
           </button>
 
-          <button type="button" class="vehicle-card" data-vehicle="auto">
+          <button
+            type="button"
+            class="vehicle-card"
+            data-vehicle="auto"
+          >
             <span class="vehicle-icon">🛺</span>
             <span class="vehicle-name">Auto</span>
             <span class="vehicle-info">Comfortable ride</span>
             <span class="vehicle-fare" id="autoFare">--</span>
           </button>
 
-          <button type="button" class="vehicle-card" data-vehicle="mini">
+          <button
+            type="button"
+            class="vehicle-card"
+            data-vehicle="mini"
+          >
             <span class="vehicle-icon">🚗</span>
             <span class="vehicle-name">Mini Cab</span>
             <span class="vehicle-info">Everyday travel</span>
             <span class="vehicle-fare" id="miniFare">--</span>
           </button>
 
-          <button type="button" class="vehicle-card" data-vehicle="sedan">
+          <button
+            type="button"
+            class="vehicle-card"
+            data-vehicle="sedan"
+          >
             <span class="vehicle-icon">🚘</span>
             <span class="vehicle-name">Sedan</span>
             <span class="vehicle-info">Extra comfort</span>
@@ -148,6 +186,7 @@
 
         </div>
 
+        <!-- STEP 03 -->
         <div class="section-heading schedule-heading">
           <div>
             <span class="step-label">STEP 03</span>
@@ -156,9 +195,16 @@
         </div>
 
         <div class="ride-time-options">
+
           <label class="time-option active">
-            <input type="radio" name="rideTime" value="now" checked>
+            <input
+              type="radio"
+              name="rideTime"
+              value="now"
+              checked
+            >
             <span>⚡</span>
+
             <span>
               <strong>Ride Now</strong>
               <small>Get a ride immediately</small>
@@ -166,16 +212,24 @@
           </label>
 
           <label class="time-option">
-            <input type="radio" name="rideTime" value="schedule">
+            <input
+              type="radio"
+              name="rideTime"
+              value="schedule"
+            >
             <span>📅</span>
+
             <span>
               <strong>Schedule Ride</strong>
               <small>Choose a future time</small>
             </span>
           </label>
+
         </div>
 
+        <!-- SCHEDULE -->
         <div class="schedule-fields" id="scheduleFields" hidden>
+
           <div>
             <label for="scheduleDate">Date</label>
             <input type="date" id="scheduleDate">
@@ -185,8 +239,10 @@
             <label for="scheduleTime">Time</label>
             <input type="time" id="scheduleTime">
           </div>
+
         </div>
 
+        <!-- STEP 04 -->
         <div class="section-heading payment-heading">
           <div>
             <span class="step-label">STEP 04</span>
@@ -195,21 +251,33 @@
         </div>
 
         <div class="payment-options">
+
           <label class="payment-option">
-            <input type="radio" name="paymentMethod" value="cash" checked>
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="cash"
+              checked
+            >
             <span>💵</span>
             <strong>Cash</strong>
           </label>
 
           <label class="payment-option">
-            <input type="radio" name="paymentMethod" value="online">
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="online"
+            >
             <span>📱</span>
             <strong>Online Payment</strong>
           </label>
+
         </div>
 
       </section>
 
+      <!-- BOOKING SUMMARY -->
       <aside class="booking-summary">
 
         <div class="summary-top">
@@ -219,8 +287,10 @@
         </div>
 
         <div class="summary-route">
+
           <div class="summary-point">
             <span class="summary-dot pickup-dot"></span>
+
             <div>
               <small>Pickup</small>
               <strong id="summaryPickup">Not selected</strong>
@@ -231,17 +301,20 @@
 
           <div class="summary-point">
             <span class="summary-dot destination-dot"></span>
+
             <div>
               <small>Destination</small>
               <strong id="summaryDestination">Not selected</strong>
             </div>
           </div>
+
         </div>
 
         <div class="summary-divider"></div>
 
         <div class="summary-vehicle">
           <span class="summary-vehicle-icon" id="summaryVehicleIcon">🏍️</span>
+
           <div>
             <strong id="summaryVehicle">Bike</strong>
             <small id="summaryVehicleInfo">Quick & affordable</small>
@@ -249,6 +322,7 @@
         </div>
 
         <div class="fare-details">
+
           <div>
             <span>Estimated Distance</span>
             <strong id="summaryDistance">-- km</strong>
@@ -263,6 +337,7 @@
             <span>Ride Fare</span>
             <strong id="summaryFare">₹ --</strong>
           </div>
+
         </div>
 
         <div class="total-fare">
@@ -270,7 +345,11 @@
           <strong id="totalFare">₹ --</strong>
         </div>
 
-        <button type="button" class="book-button" id="bookRideButton">
+        <button
+          type="button"
+          class="book-button"
+          id="bookRideButton"
+        >
           Confirm & Book Ride
           <span>→</span>
         </button>
@@ -291,7 +370,11 @@
     hidden
     aria-hidden="true"
   >
-    <div class="map-picker-backdrop" id="closeMapBackdrop"></div>
+
+    <div
+      class="map-picker-backdrop"
+      id="closeMapBackdrop"
+    ></div>
 
     <section
       class="map-picker-dialog"
@@ -299,7 +382,10 @@
       aria-modal="true"
       aria-labelledby="mapPickerTitle"
     >
+
+      <!-- MAP HEADER -->
       <div class="map-picker-header">
+
         <div>
           <span class="step-label">CHOOSE DESTINATION</span>
           <h2 id="mapPickerTitle">Select Drop Location</h2>
@@ -311,18 +397,34 @@
           class="map-close-button"
           id="closeDestinationMap"
           aria-label="Close map"
-        >×</button>
+        >
+          ×
+        </button>
+
       </div>
 
-      <div id="destinationMap" class="destination-map"></div>
+      <!-- MAP -->
+      <div
+        id="destinationMap"
+        class="destination-map"
+        role="application"
+        aria-label="Select your destination on the map"
+      ></div>
 
+      <!-- MAP FOOTER -->
       <div class="map-picker-footer">
-        <p id="mapSelectedLocation">
+
+        <p id="mapSelectedLocation" aria-live="polite">
           📍 Tap anywhere on the map to select your destination.
         </p>
 
         <div class="map-picker-actions">
-          <button type="button" class="map-cancel-button" id="cancelDestinationMap">
+
+          <button
+            type="button"
+            class="map-cancel-button"
+            id="cancelDestinationMap"
+          >
             Cancel
           </button>
 
@@ -334,16 +436,23 @@
           >
             Confirm Destination
           </button>
+
         </div>
+
       </div>
+
     </section>
   </div>
 
+  <!-- SAFETY SECTION -->
   <section class="safety-section" id="safety">
+
     <div>
       <span class="step-label">TRAVEL WITH CONFIDENCE</span>
       <h2>Your Safety Matters.</h2>
-      <p>Ride verification, emergency assistance and trip tracking.</p>
+      <p>
+        Ride verification, emergency assistance and trip tracking.
+      </p>
     </div>
 
     <div class="safety-features">
@@ -351,22 +460,27 @@
       <span>🆘 Emergency Support</span>
       <span>📍 Trip Tracking</span>
     </div>
+
   </section>
 
+  <!-- FOOTER -->
   <footer class="booking-footer">
     <p>© 2026 CHARDHO GO+. All rights reserved.</p>
     <a href="../index.html">Back to Home</a>
   </footer>
 
+  <!-- SUPABASE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- Leaflet must load before booking.js -->
+  <!-- LEAFLET MAP LIBRARY -->
   <script
-  src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"
-  crossorigin="anonymous"
-  referrerpolicy="no-referrer"
-></script>
+    src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
 
-  <script src="booking.js?v=mapdestination1"></script>
+  <!-- BOOKING JAVASCRIPT -->
+  <script src="booking.js?v=mapdestination2"></script>
+
 </body>
 </html>
