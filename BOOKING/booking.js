@@ -1,22 +1,24 @@
 
 /* ==========================================
    CHARDHO GO+ | BOOKING.JS
-   Rider Booking - Supabase Integration
-   Geoapify Road Distance + Map Destination
+   Rider Booking Integration
+   Supabase + Leaflet + Geoapify
 ========================================== */
 
 (() => {
   "use strict";
 
-  // 1. SUPABASE CONNECTION
-  const SUPABASE_URL = "https://rrasauysnqgkktdctdrb.supabase.co";
+  /* 1. SUPABASE CONFIG */
+
+  const SUPABASE_URL =
+    "https://rrasauysnqgkktdctdrb.supabase.co";
 
   const SUPABASE_ANON_KEY =
     "sb_publishable_yV_98zoGmCj51BebHYGDVg_27ot9XHX";
 
   if (!window.supabase?.createClient) {
-    console.error("Supabase JS library is not loaded.");
-    alert("Unable to connect to booking service. Please refresh.");
+    console.error("Supabase library missing.");
+    alert("Booking service unavailable. Please refresh.");
     return;
   }
 
@@ -25,7 +27,8 @@
     SUPABASE_ANON_KEY
   );
 
-  // 2. ELEMENTS
+  /* 2. ELEMENT HELPERS */
+
   const $ = (id) => document.getElementById(id);
 
   const pickupInput = $("pickupLocation");
@@ -33,12 +36,12 @@
   const currentLocationBtn = $("useCurrentLocation");
   const bookButton = $("bookRideButton");
 
-  const openDestinationMapBtn = $("openDestinationMap");
+  const openMapBtn = $("openDestinationMap");
   const mapModal = $("destinationMapModal");
-  const closeDestinationMapBtn = $("closeDestinationMap");
-  const cancelDestinationMapBtn = $("cancelDestinationMap");
-  const closeMapBackdrop = $("closeMapBackdrop");
-  const confirmDestinationMapBtn = $("confirmDestinationMap");
+  const closeMapBtn = $("closeDestinationMap");
+  const cancelMapBtn = $("cancelDestinationMap");
+  const backdrop = $("closeMapBackdrop");
+  const confirmMapBtn = $("confirmDestinationMap");
   const mapSelectedLocation = $("mapSelectedLocation");
 
   const summaryPickup = $("summaryPickup");
@@ -55,17 +58,17 @@
   const scheduleDate = $("scheduleDate");
   const scheduleTime = $("scheduleTime");
 
-  const requiredElements = {
+  const requiredElements = [
     pickupInput,
     destinationInput,
     currentLocationBtn,
     bookButton,
-    openDestinationMapBtn,
+    openMapBtn,
     mapModal,
-    closeDestinationMapBtn,
-    cancelDestinationMapBtn,
-    closeMapBackdrop,
-    confirmDestinationMapBtn,
+    closeMapBtn,
+    cancelMapBtn,
+    backdrop,
+    confirmMapBtn,
     mapSelectedLocation,
     summaryPickup,
     summaryDestination,
@@ -79,16 +82,17 @@
     scheduleFields,
     scheduleDate,
     scheduleTime
-  };
+  ];
 
-  for (const [name, element] of Object.entries(requiredElements)) {
-    if (!element) {
-      console.error("Booking page missing element:", name);
-      return;
-    }
+  if (requiredElements.some((element) => !element)) {
+    console.error(
+      "Booking HTML is missing one or more required elements."
+    );
+    return;
   }
 
-  // 3. VEHICLES AND FARES
+  /* 3. VEHICLES */
+
   const vehicles = {
     bike: {
       name: "Bike",
@@ -96,18 +100,21 @@
       info: "Quick & affordable",
       rate: 9
     },
+
     auto: {
       name: "Auto",
       icon: "🛺",
       info: "Comfortable ride",
       rate: 16
     },
+
     mini: {
       name: "Mini Cab",
       icon: "🚗",
       info: "Everyday travel",
       rate: 12
     },
+
     sedan: {
       name: "Sedan",
       icon: "🚘",
@@ -116,9 +123,10 @@
     }
   };
 
-  // 4. VARIABLES
-  let selectedVehicle = "bike";
+  /* 4. STATE */
+
   let currentUser = null;
+  let selectedVehicle = "bike";
 
   let estimatedDistance = 0;
   let estimatedDuration = 0;
@@ -127,6 +135,7 @@
   let routeForLocations = "";
   let routeRequestId = 0;
   let routeDebounce = null;
+
   let routeIsLoading = false;
   let bookingInProgress = false;
 
@@ -138,7 +147,8 @@
 
   const DEFAULT_MAP_CENTER = [13.8281, 77.4914];
 
-  // 5. MESSAGE DISPLAY
+  /* 5. MESSAGES */
+
   function showMessage(message, type = "info") {
     let box = $("bookingMessage");
 
@@ -150,12 +160,14 @@
         padding: "14px",
         margin: "15px 0",
         borderRadius: "10px",
-        fontSize: "14px",
-        fontWeight: "600",
-        display: "none"
+        fontSize: "13px",
+        fontWeight: "700"
       });
 
-      bookButton.parentElement.insertBefore(box, bookButton);
+      bookButton.parentElement.insertBefore(
+        box,
+        bookButton
+      );
     }
 
     box.textContent = message;
@@ -168,22 +180,24 @@
       type === "error" ? "#fee4e2" : "#dcfce7";
   }
 
-  // 6. AUTHENTICATION
+  /* 6. AUTHENTICATION */
+
   async function checkLogin() {
-    const { data, error } = await client.auth.getSession();
+    const { data, error } =
+      await client.auth.getSession();
 
     if (error) throw error;
 
     currentUser = data.session?.user || null;
 
     if (!currentUser) {
+      bookButton.disabled = true;
+      bookButton.textContent = "Login Required";
+
       showMessage(
         "Please login as a rider before booking.",
         "error"
       );
-
-      bookButton.disabled = true;
-      bookButton.textContent = "Login Required";
 
       return false;
     }
@@ -193,20 +207,23 @@
     return true;
   }
 
-  // 7. ROUTE HELPERS
+  /* 7. ROUTE IDENTITY */
+
   function currentRouteKey() {
-    const pickup = pickupInput.value.trim().toLowerCase();
+    const pickup =
+      pickupInput.value.trim().toLowerCase();
 
-    const destinationKey = selectedDestinationCoordinates
-      ? (
-          "map:" +
-          selectedDestinationCoordinates.lat.toFixed(6) +
-          "," +
-          selectedDestinationCoordinates.lon.toFixed(6)
-        )
-      : destinationInput.value.trim().toLowerCase();
+    const destinationKey =
+      selectedDestinationCoordinates
+        ? (
+            "map:" +
+            selectedDestinationCoordinates.lat.toFixed(6) +
+            "," +
+            selectedDestinationCoordinates.lon.toFixed(6)
+          )
+        : destinationInput.value.trim().toLowerCase();
 
-    return `${pickup}|${destinationKey}`;
+    return pickup + "|" + destinationKey;
   }
 
   function clearRoute() {
@@ -216,35 +233,8 @@
     estimatedFare = 0;
   }
 
-  // 8. EDGE FUNCTION ERROR READER
-  async function getFunctionErrorMessage(error) {
-    if (error?.context) {
-      try {
-        const responseData = await error.context.json();
+  /* 8. ROUTE CALCULATION */
 
-        console.error(
-          "DISTANCE FUNCTION RESPONSE:",
-          responseData
-        );
-
-        if (responseData?.error) {
-          return responseData.error;
-        }
-      } catch (readError) {
-        console.error(
-          "Could not read function error response:",
-          readError
-        );
-      }
-    }
-
-    console.error("DISTANCE FUNCTION ERROR:", error);
-
-    return error?.message ||
-      "Unable to calculate road distance.";
-  }
-
-  // 9. ACTUAL ROAD DISTANCE
   async function calculateRoute() {
     const pickup = pickupInput.value.trim();
     const destination = destinationInput.value.trim();
@@ -271,30 +261,28 @@
     updateSummary();
 
     try {
-      const requestBody = {
+      const body = {
         pickup,
         destination
       };
 
       if (selectedDestinationCoordinates) {
-        requestBody.destination_coordinates = {
+        body.destination_coordinates = {
           lat: selectedDestinationCoordinates.lat,
           lon: selectedDestinationCoordinates.lon
         };
       }
 
-      const { data, error } = await client.functions.invoke(
-        "calculate-distance",
-        {
-          body: requestBody
-        }
-      );
-
-      console.log("DISTANCE API RESPONSE:", data);
+      const { data, error } =
+        await client.functions.invoke(
+          "calculate-distance",
+          { body }
+        );
 
       if (error) {
+        console.error("DISTANCE FUNCTION ERROR:", error);
         throw new Error(
-          await getFunctionErrorMessage(error)
+          "Unable to calculate road distance. Please try again."
         );
       }
 
@@ -322,21 +310,21 @@
         duration < 0
       ) {
         throw new Error(
-          "Invalid distance received from route service."
+          "Invalid road distance received."
         );
       }
 
       estimatedDistance = distance;
       estimatedDuration = Math.round(duration);
 
-      // Save route identity before changing the readable address.
       routeForLocations = requestedKey;
 
       if (
         selectedDestinationCoordinates &&
         data.destination?.resolved
       ) {
-        destinationInput.value = data.destination.resolved;
+        destinationInput.value =
+          data.destination.resolved;
       }
 
       return true;
@@ -349,7 +337,8 @@
     }
   }
 
-  // 10. AUTOMATIC ROUTE CALCULATION
+  /* 9. AUTOMATIC ROUTE CALCULATION */
+
   function scheduleRouteCalculation() {
     clearTimeout(routeDebounce);
 
@@ -357,19 +346,16 @@
     routeIsLoading = false;
 
     clearRoute();
+    updateSummary();
 
     const pickup = pickupInput.value.trim();
     const destination = destinationInput.value.trim();
 
-    updateSummary();
+    if (!pickup || !destination) return;
 
     if (
-      !pickup ||
-      !destination ||
-      (
-        !selectedDestinationCoordinates &&
-        pickup.toLowerCase() === destination.toLowerCase()
-      )
+      !selectedDestinationCoordinates &&
+      pickup.toLowerCase() === destination.toLowerCase()
     ) {
       return;
     }
@@ -378,25 +364,24 @@
       try {
         await calculateRoute();
       } catch (error) {
-        console.error("ROUTE CALCULATION ERROR:", error);
+        console.error("ROUTE ERROR:", error);
 
         showMessage(
-          error.message ||
-          "Unable to calculate route distance.",
+          error.message,
           "error"
         );
       }
     }, 1000);
   }
 
-  // 11. UPDATE SUMMARY AND FARE
-  function updateSummary() {
-    const pickup = pickupInput.value.trim();
-    const destination = destinationInput.value.trim();
+  /* 10. SUMMARY */
 
-    summaryPickup.textContent = pickup || "Not selected";
+  function updateSummary() {
+    summaryPickup.textContent =
+      pickupInput.value.trim() || "Not selected";
+
     summaryDestination.textContent =
-      destination || "Not selected";
+      destinationInput.value.trim() || "Not selected";
 
     const vehicle = vehicles[selectedVehicle];
 
@@ -429,8 +414,6 @@
       estimatedDistance <= 0 ||
       routeForLocations !== currentRouteKey()
     ) {
-      estimatedFare = 0;
-
       summaryDistance.textContent = "—";
       summaryDuration.textContent = "—";
       summaryFare.textContent = "—";
@@ -453,38 +436,45 @@
     summaryDuration.textContent =
       estimatedDuration + " min";
 
-    summaryFare.textContent = "₹ " + estimatedFare;
-    totalFare.textContent = "₹ " + estimatedFare;
+    summaryFare.textContent =
+      "₹ " + estimatedFare;
+
+    totalFare.textContent =
+      "₹ " + estimatedFare;
 
     for (const [key, element] of Object.entries(fareElements)) {
       if (element) {
         element.textContent =
-          "₹ " + Math.round(
+          "₹ " +
+          Math.round(
             estimatedDistance * vehicles[key].rate
           );
       }
     }
   }
 
-  // 12. VEHICLE SELECTION
+  /* 11. VEHICLE SELECTION */
+
   document.querySelectorAll(".vehicle-card").forEach((card) => {
     card.addEventListener("click", () => {
-      const vehicleKey = card.dataset.vehicle;
+      const key = card.dataset.vehicle;
 
-      if (!vehicles[vehicleKey]) return;
+      if (!vehicles[key]) return;
 
       document.querySelectorAll(".vehicle-card").forEach((item) => {
         item.classList.remove("active");
       });
 
       card.classList.add("active");
-      selectedVehicle = vehicleKey;
+
+      selectedVehicle = key;
 
       updateSummary();
     });
   });
 
-  // 13. LOCATION INPUT
+  /* 12. LOCATION INPUTS */
+
   pickupInput.addEventListener(
     "input",
     scheduleRouteCalculation
@@ -495,43 +485,44 @@
     scheduleRouteCalculation();
   });
 
-  // 14. CURRENT PICKUP LOCATION
+  /* 13. CURRENT LOCATION */
+
   currentLocationBtn.addEventListener("click", () => {
     if (!navigator.geolocation) {
       showMessage(
-        "Location is not supported by this browser.",
+        "Your browser does not support location.",
         "error"
       );
       return;
     }
 
     currentLocationBtn.disabled = true;
-    currentLocationBtn.textContent = "…";
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
+        const { latitude, longitude } = position.coords;
 
         pickupInput.value =
           latitude.toFixed(6) + ", " +
           longitude.toFixed(6);
 
+        currentLocationBtn.disabled = false;
+
         scheduleRouteCalculation();
 
-        currentLocationBtn.disabled = false;
-        currentLocationBtn.textContent = "◎";
-
-        showMessage("Current pickup location detected.");
+        showMessage(
+          "Current pickup location detected successfully."
+        );
       },
 
       (error) => {
         currentLocationBtn.disabled = false;
-        currentLocationBtn.textContent = "◎";
+
+        console.error("LOCATION ERROR:", error);
 
         showMessage(
           error.message ||
-          "Unable to get your location.",
+          "Unable to get your current location.",
           "error"
         );
       },
@@ -544,12 +535,13 @@
     );
   });
 
-  // 15. MAP SELECTION
-  function updateMapSelection(latitude, longitude) {
+  /* 14. LEAFLET MAP */
+
+  function updateMapSelection(lat, lon) {
     if (!destinationMap) return;
 
-    const lat = Number(latitude);
-    const lon = Number(longitude);
+    lat = Number(lat);
+    lon = Number(lon);
 
     if (
       !Number.isFinite(lat) ||
@@ -569,7 +561,10 @@
       destinationMarker.on("dragend", () => {
         const point = destinationMarker.getLatLng();
 
-        updateMapSelection(point.lat, point.lng);
+        updateMapSelection(
+          point.lat,
+          point.lng
+        );
       });
 
     } else {
@@ -579,23 +574,24 @@
     mapSelectedLocation.textContent =
       `📍 Selected: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
 
-    confirmDestinationMapBtn.disabled = false;
+    confirmMapBtn.disabled = false;
   }
 
-  // 16. INITIALIZE LEAFLET MAP
   function initializeDestinationMap() {
     if (destinationMap) return;
 
     if (!window.L) {
       throw new Error(
-        "Leaflet map library is not loaded. Please refresh the page."
+        "Leaflet library not loaded."
       );
     }
 
     const mapElement = $("destinationMap");
 
     if (!mapElement) {
-      throw new Error("Map container not found.");
+      throw new Error(
+        "Destination map container missing."
+      );
     }
 
     destinationMap = L.map(mapElement, {
@@ -608,7 +604,7 @@
       {
         maxZoom: 19,
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       }
     ).addTo(destinationMap);
 
@@ -620,7 +616,8 @@
     });
   }
 
-  // 17. OPEN MAP
+  /* 15. OPEN MAP */
+
   function openDestinationMap() {
     try {
       mapModal.hidden = false;
@@ -638,7 +635,10 @@
           16
         );
 
-        updateMapSelection(point.lat, point.lon);
+        updateMapSelection(
+          point.lat,
+          point.lon
+        );
 
       } else {
         destinationMap.setView(
@@ -647,30 +647,21 @@
         );
 
         pendingMapCoordinates = null;
-        confirmDestinationMapBtn.disabled = true;
+        confirmMapBtn.disabled = true;
 
         mapSelectedLocation.textContent =
           "📍 Tap anywhere on the map to select your destination.";
       }
 
-      // Recalculate Leaflet dimensions after modal becomes visible.
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (destinationMap && !mapModal.hidden) {
-            destinationMap.invalidateSize({
-              pan: false,
-              animate: false
-            });
-          }
-        });
+        destinationMap.invalidateSize();
       });
 
     } catch (error) {
-      console.error("MAP INITIALIZATION ERROR:", error);
+      console.error("MAP ERROR:", error);
 
       showMessage(
-        error.message ||
-        "Unable to open destination map.",
+        error.message,
         "error"
       );
 
@@ -678,7 +669,6 @@
     }
   }
 
-  // 18. CLOSE MAP
   function closeDestinationMap() {
     mapModal.hidden = true;
     mapModal.setAttribute("aria-hidden", "true");
@@ -686,22 +676,22 @@
     document.body.style.overflow = "";
   }
 
-  openDestinationMapBtn.addEventListener(
+  openMapBtn.addEventListener(
     "click",
     openDestinationMap
   );
 
-  closeDestinationMapBtn.addEventListener(
+  closeMapBtn.addEventListener(
     "click",
     closeDestinationMap
   );
 
-  cancelDestinationMapBtn.addEventListener(
+  cancelMapBtn.addEventListener(
     "click",
     closeDestinationMap
   );
 
-  closeMapBackdrop.addEventListener(
+  backdrop.addEventListener(
     "click",
     closeDestinationMap
   );
@@ -715,96 +705,94 @@
     }
   });
 
-  // 19. CONFIRM MAP DESTINATION
-  confirmDestinationMapBtn.addEventListener(
-    "click",
-    async () => {
-      if (!pendingMapCoordinates) {
-        showMessage(
-          "Please tap the map to select a destination.",
-          "error"
+  /* 16. CONFIRM DESTINATION */
+
+  confirmMapBtn.addEventListener("click", async () => {
+    if (!pendingMapCoordinates) {
+      showMessage(
+        "Please select a location on the map.",
+        "error"
+      );
+      return;
+    }
+
+    if (!pickupInput.value.trim()) {
+      showMessage(
+        "Please enter pickup location first.",
+        "error"
+      );
+      return;
+    }
+
+    const point = {
+      lat: Number(pendingMapCoordinates.lat),
+      lon: Number(pendingMapCoordinates.lon)
+    };
+
+    if (
+      !Number.isFinite(point.lat) ||
+      !Number.isFinite(point.lon) ||
+      point.lat < 6 ||
+      point.lat > 38 ||
+      point.lon < 68 ||
+      point.lon > 98
+    ) {
+      showMessage(
+        "Please select a destination within India.",
+        "error"
+      );
+      return;
+    }
+
+    selectedDestinationCoordinates = point;
+
+    destinationInput.value =
+      `${point.lat.toFixed(6)}, ${point.lon.toFixed(6)}`;
+
+    closeDestinationMap();
+
+    clearTimeout(routeDebounce);
+
+    ++routeRequestId;
+    clearRoute();
+    updateSummary();
+
+    confirmMapBtn.disabled = true;
+    openMapBtn.disabled = true;
+
+    showMessage(
+      "Finding destination and calculating road distance..."
+    );
+
+    try {
+      const ready = await calculateRoute();
+
+      if (!ready) {
+        throw new Error(
+          "Unable to confirm destination."
         );
-        return;
       }
-
-      const selectedPoint = {
-        lat: Number(pendingMapCoordinates.lat),
-        lon: Number(pendingMapCoordinates.lon)
-      };
-
-      if (
-        !Number.isFinite(selectedPoint.lat) ||
-        !Number.isFinite(selectedPoint.lon) ||
-        selectedPoint.lat < 6 ||
-        selectedPoint.lat > 38 ||
-        selectedPoint.lon < 68 ||
-        selectedPoint.lon > 98
-      ) {
-        showMessage(
-          "Please select a destination within India.",
-          "error"
-        );
-        return;
-      }
-
-      if (!pickupInput.value.trim()) {
-        showMessage(
-          "Please enter your pickup location first.",
-          "error"
-        );
-        return;
-      }
-
-      selectedDestinationCoordinates = selectedPoint;
-
-      destinationInput.value =
-        `${selectedPoint.lat.toFixed(6)}, ${selectedPoint.lon.toFixed(6)}`;
-
-      closeDestinationMap();
-
-      clearTimeout(routeDebounce);
-
-      ++routeRequestId;
-      clearRoute();
-      updateSummary();
-
-      confirmDestinationMapBtn.disabled = true;
-      openDestinationMapBtn.disabled = true;
 
       showMessage(
-        "Finding destination address and calculating road distance..."
+        "Destination selected and route calculated successfully."
       );
 
-      try {
-        const routeReady = await calculateRoute();
+    } catch (error) {
+      console.error("DESTINATION ERROR:", error);
 
-        if (!routeReady) {
-          throw new Error(
-            "Could not confirm destination. Please try again."
-          );
-        }
+      showMessage(
+        error.message,
+        "error"
+      );
 
-        showMessage(
-          "Destination selected and road distance calculated successfully."
-        );
-
-      } catch (error) {
-        console.error("MAP DESTINATION ERROR:", error);
-
-        showMessage(
-          error.message ||
-          "Unable to calculate route for selected destination.",
-          "error"
-        );
-
-      } finally {
-        confirmDestinationMapBtn.disabled = false;
-        openDestinationMapBtn.disabled = false;
-      }
+    } finally {
+      confirmMapBtn.disabled = false;
+      openMapBtn.disabled = false;
     }
-  );
+  });
 
-  // 20. RIDE TIME
+  /* 17. RIDE TIME */
+
   document.querySelectorAll(
     'input[name="rideTime"]'
   ).forEach((input) => {
@@ -820,7 +808,8 @@
     });
   });
 
-  // 21. PAYMENT SELECTION
+  /* 18. PAYMENT */
+
   document.querySelectorAll(
     'input[name="paymentMethod"]'
   ).forEach((input) => {
@@ -833,18 +822,20 @@
     });
   });
 
-  // 22. DATE VALIDATION
-  const today = new Date();
+  /* 19. DATE VALIDATION */
+
+  const now = new Date();
 
   const localToday = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0")
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
   ].join("-");
 
   scheduleDate.min = localToday;
 
-  // 23. BOOK RIDE
+  /* 20. BOOK RIDE */
+
   async function bookRide() {
     if (bookingInProgress) return;
 
@@ -871,7 +862,7 @@
         pickup.toLowerCase() === destination.toLowerCase()
       ) {
         throw new Error(
-          "Pickup and drop locations cannot be the same."
+          "Pickup and drop cannot be the same."
         );
       }
 
@@ -924,15 +915,15 @@
           "Calculating actual road distance..."
         );
 
-        const routeReady = await calculateRoute();
+        const ready = await calculateRoute();
 
         if (
-          !routeReady ||
+          !ready ||
           routeForLocations !== currentRouteKey() ||
           estimatedDistance <= 0
         ) {
           throw new Error(
-            "Could not confirm the route. Please check locations and try again."
+            "Unable to confirm route. Please try again."
           );
         }
       }
@@ -948,7 +939,7 @@
 
       if (!user) {
         throw new Error(
-          "Your login session expired. Please login again."
+          "Login session expired. Please login again."
         );
       }
 
@@ -985,42 +976,34 @@
         .select("id, booking_status")
         .single();
 
-      if (error) {
-        console.error(
-          "SUPABASE BOOKING INSERT ERROR:",
-          error
-        );
-
-        throw error;
-      }
+      if (error) throw error;
 
       if (!data?.id) {
         throw new Error(
-          "Booking was saved but no booking ID was returned."
+          "Booking ID was not returned."
         );
       }
 
       showMessage(
-        "Ride booked successfully! Booking ID: " + data.id
+        "Ride booked successfully!"
       );
 
-      bookButton.textContent = "Booking Successful ✓";
+      bookButton.textContent =
+        "Booking Successful ✓";
 
       const params = new URLSearchParams({
         booking_id: data.id
       });
 
-      setTimeout(() => {
-        window.location.href =
-          `../rider-ride-tracking.html?${params.toString()}`;
-      }, 1800);
+      window.location.href =
+        `../rider-ride-tracking.html?${params.toString()}`;
 
     } catch (error) {
       console.error("BOOKING ERROR:", error);
 
       showMessage(
         error.message ||
-        "Unable to book your ride. Please try again.",
+        "Unable to book ride. Please try again.",
         "error"
       );
 
@@ -1034,9 +1017,13 @@
     }
   }
 
-  bookButton.addEventListener("click", bookRide);
+  bookButton.addEventListener(
+    "click",
+    bookRide
+  );
 
-  // 24. INITIALIZE
+  /* 21. INITIALIZE */
+
   async function init() {
     try {
       updateSummary();

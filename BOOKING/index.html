@@ -4,359 +4,354 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
 
-  <title>Book a Ride | CHARDHO GO+</title>
+  <title>Book Your Ride | CHARDHO GO+</title>
 
-  <link rel="stylesheet" href="booking.css">
-
-  <!-- Leaflet Map CSS -->
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"
-    crossorigin="anonymous"
-    referrerpolicy="no-referrer"
-  >
-
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS -->
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   >
+
+  <!-- Booking CSS -->
+  <link rel="stylesheet" href="booking.css">
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Booking JavaScript -->
+  <script src="booking.js" defer></script>
 </head>
 
 <body>
 
-  <!-- HEADER -->
   <header class="booking-header">
-    <a href="../index.html" class="brand">
-      <span class="brand-icon">GO+</span>
-      <span>CHARDHO <strong>GO+</strong></span>
-    </a>
+    <div class="header-container">
+      <a href="../index.html" class="brand-logo">
+        <span class="brand-icon">CG+</span>
+        <span>CHARDHO <strong>GO+</strong></span>
+      </a>
 
-    <nav class="header-nav">
-      <a href="../index.html">Home</a>
-      <a href="#booking">Book a Ride</a>
-      <a href="#safety">Safety</a>
-    </nav>
+      <nav class="header-nav">
+        <a href="../index.html">Home</a>
+        <a href="#booking" class="nav-active">Book Ride</a>
+      </nav>
 
-    <a href="../index.html#home" class="back-home">Back to Home</a>
+      <div class="header-tag">
+        <span class="online-dot"></span>
+        Ride with confidence
+      </div>
+    </div>
   </header>
 
-  <!-- BOOKING MAIN -->
-  <main class="booking-container" id="booking">
+  <main class="booking-main" id="booking">
 
     <section class="booking-intro">
-      <span class="eyebrow">YOUR CITY. YOUR RIDE.</span>
-      <h1>Where would you like to go?</h1>
-      <p>Book your ride in a few simple steps.</p>
+      <span class="eyebrow">YOUR JOURNEY STARTS HERE</span>
+      <h1>Where would you like to <span>go?</span></h1>
+      <p>Choose your locations, select your ride and travel comfortably.</p>
     </section>
 
     <div class="booking-layout">
 
-      <!-- BOOKING FORM -->
-      <section class="booking-panel">
+      <!-- LEFT: BOOKING FORM -->
+      <section class="booking-form-section">
 
-        <!-- STEP 01 -->
-        <div class="section-heading">
-          <div>
-            <span class="step-label">STEP 01</span>
-            <h2>Trip Details</h2>
+        <!-- LOCATION -->
+        <div class="booking-card location-card">
+          <div class="section-heading">
+            <div>
+              <span class="step-label">STEP 01</span>
+              <h2>Your locations</h2>
+            </div>
+            <span class="section-icon">📍</span>
           </div>
-          <span class="live-label">● Ready to book</span>
-        </div>
 
-        <div class="location-fields">
+          <div class="location-fields">
 
-          <!-- PICKUP -->
-          <div class="location-field">
-            <span class="location-dot pickup-dot"></span>
+            <div class="location-field pickup-field">
+              <span class="location-indicator pickup-indicator"></span>
+              <div class="field-content">
+                <label for="pickupLocation">PICKUP LOCATION</label>
+                <input
+                  type="text"
+                  id="pickupLocation"
+                  placeholder="Enter pickup location"
+                  autocomplete="off"
+                >
+              </div>
 
-            <div class="field-content">
-              <label for="pickupLocation">Pickup Location</label>
-
-              <input
-                type="text"
-                id="pickupLocation"
-                placeholder="Enter pickup location"
-                autocomplete="off"
-              >
+              <button
+                type="button"
+                id="useCurrentLocation"
+                class="location-action"
+                title="Use my current location"
+              >◎</button>
             </div>
 
-            <button
-              type="button"
-              class="location-action"
-              id="useCurrentLocation"
-              aria-label="Use current pickup location"
-              title="Use current location"
-            >
-              ◎
-            </button>
-          </div>
+            <div class="location-divider"></div>
 
-          <div class="location-connector"></div>
-
-          <!-- DESTINATION -->
-          <div class="location-field destination-field">
-            <span class="location-dot destination-dot"></span>
-
-            <div class="field-content">
-              <label for="destinationLocation">Drop Location</label>
-
-              <div class="destination-input-row">
-
+            <div class="location-field destination-field">
+              <span class="location-indicator destination-indicator"></span>
+              <div class="field-content">
+                <label for="destinationLocation">DROP LOCATION</label>
                 <input
                   type="text"
                   id="destinationLocation"
-                  placeholder="Where to?"
+                  placeholder="Enter destination"
                   autocomplete="off"
                 >
-
-                <button
-                  type="button"
-                  class="map-select-button"
-                  id="openDestinationMap"
-                  aria-label="Select destination on map"
-                >
-                  <span>📍</span>
-                  Select on Map
-                </button>
-
               </div>
+
+              <button
+                type="button"
+                id="openDestinationMap"
+                class="map-select-button"
+              >
+                <span>⌖</span>
+                Select on map
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- VEHICLES -->
+        <div class="booking-card vehicle-section">
+          <div class="section-heading">
+            <div>
+              <span class="step-label">STEP 02</span>
+              <h2>Choose your ride</h2>
             </div>
           </div>
 
-        </div>
+          <div class="vehicle-grid">
 
-        <!-- STEP 02 -->
-        <div class="section-heading vehicle-heading">
-          <div>
-            <span class="step-label">STEP 02</span>
-            <h2>Choose Your Ride</h2>
-          </div>
-        </div>
-
-        <div class="vehicle-options">
-
-          <button
-            type="button"
-            class="vehicle-card active"
-            data-vehicle="bike"
-          >
-            <span class="vehicle-icon">🏍️</span>
-            <span class="vehicle-name">Bike</span>
-            <span class="vehicle-info">Quick & affordable</span>
-            <span class="vehicle-fare" id="bikeFare">--</span>
-          </button>
-
-          <button
-            type="button"
-            class="vehicle-card"
-            data-vehicle="auto"
-          >
-            <span class="vehicle-icon">🛺</span>
-            <span class="vehicle-name">Auto</span>
-            <span class="vehicle-info">Comfortable ride</span>
-            <span class="vehicle-fare" id="autoFare">--</span>
-          </button>
-
-          <button
-            type="button"
-            class="vehicle-card"
-            data-vehicle="mini"
-          >
-            <span class="vehicle-icon">🚗</span>
-            <span class="vehicle-name">Mini Cab</span>
-            <span class="vehicle-info">Everyday travel</span>
-            <span class="vehicle-fare" id="miniFare">--</span>
-          </button>
-
-          <button
-            type="button"
-            class="vehicle-card"
-            data-vehicle="sedan"
-          >
-            <span class="vehicle-icon">🚘</span>
-            <span class="vehicle-name">Sedan</span>
-            <span class="vehicle-info">Extra comfort</span>
-            <span class="vehicle-fare" id="sedanFare">--</span>
-          </button>
-
-        </div>
-
-        <!-- STEP 03 -->
-        <div class="section-heading schedule-heading">
-          <div>
-            <span class="step-label">STEP 03</span>
-            <h2>When do you need a ride?</h2>
-          </div>
-        </div>
-
-        <div class="ride-time-options">
-
-          <label class="time-option active">
-            <input
-              type="radio"
-              name="rideTime"
-              value="now"
-              checked
+            <button
+              type="button"
+              class="vehicle-card active"
+              data-vehicle="bike"
             >
-            <span>⚡</span>
+              <span class="vehicle-icon">🏍️</span>
+              <span class="vehicle-name">Bike</span>
+              <span class="vehicle-description">Quick & affordable</span>
+              <strong class="vehicle-fare" id="bikeFare">—</strong>
+            </button>
 
-            <span>
-              <strong>Ride Now</strong>
-              <small>Get a ride immediately</small>
-            </span>
-          </label>
-
-          <label class="time-option">
-            <input
-              type="radio"
-              name="rideTime"
-              value="schedule"
+            <button
+              type="button"
+              class="vehicle-card"
+              data-vehicle="auto"
             >
-            <span>📅</span>
+              <span class="vehicle-icon">🛺</span>
+              <span class="vehicle-name">Auto</span>
+              <span class="vehicle-description">Comfortable ride</span>
+              <strong class="vehicle-fare" id="autoFare">—</strong>
+            </button>
 
-            <span>
-              <strong>Schedule Ride</strong>
-              <small>Choose a future time</small>
-            </span>
-          </label>
+            <button
+              type="button"
+              class="vehicle-card"
+              data-vehicle="mini"
+            >
+              <span class="vehicle-icon">🚗</span>
+              <span class="vehicle-name">Mini Cab</span>
+              <span class="vehicle-description">Everyday travel</span>
+              <strong class="vehicle-fare" id="miniFare">—</strong>
+            </button>
 
-        </div>
+            <button
+              type="button"
+              class="vehicle-card"
+              data-vehicle="sedan"
+            >
+              <span class="vehicle-icon">🚘</span>
+              <span class="vehicle-name">Sedan</span>
+              <span class="vehicle-description">Extra comfort</span>
+              <strong class="vehicle-fare" id="sedanFare">—</strong>
+            </button>
 
-        <!-- SCHEDULE -->
-        <div class="schedule-fields" id="scheduleFields" hidden>
-
-          <div>
-            <label for="scheduleDate">Date</label>
-            <input type="date" id="scheduleDate">
-          </div>
-
-          <div>
-            <label for="scheduleTime">Time</label>
-            <input type="time" id="scheduleTime">
-          </div>
-
-        </div>
-
-        <!-- STEP 04 -->
-        <div class="section-heading payment-heading">
-          <div>
-            <span class="step-label">STEP 04</span>
-            <h2>Payment Method</h2>
           </div>
         </div>
 
-        <div class="payment-options">
+        <!-- RIDE TIME -->
+        <div class="booking-card ride-time-section">
+          <div class="section-heading">
+            <div>
+              <span class="step-label">STEP 03</span>
+              <h2>When do you need a ride?</h2>
+            </div>
+          </div>
 
-          <label class="payment-option">
-            <input
-              type="radio"
-              name="paymentMethod"
-              value="cash"
-              checked
-            >
-            <span>💵</span>
-            <strong>Cash</strong>
-          </label>
+          <div class="time-options">
 
-          <label class="payment-option">
-            <input
-              type="radio"
-              name="paymentMethod"
-              value="online"
-            >
-            <span>📱</span>
-            <strong>Online Payment</strong>
-          </label>
+            <label class="time-option active">
+              <input
+                type="radio"
+                name="rideTime"
+                value="now"
+                checked
+              >
+              <span class="option-icon">⚡</span>
+              <span>
+                <strong>Ride Now</strong>
+                <small>Go immediately</small>
+              </span>
+            </label>
 
+            <label class="time-option">
+              <input
+                type="radio"
+                name="rideTime"
+                value="schedule"
+              >
+              <span class="option-icon">📅</span>
+              <span>
+                <strong>Schedule</strong>
+                <small>Choose your time</small>
+              </span>
+            </label>
+
+          </div>
+
+          <div id="scheduleFields" class="schedule-fields" hidden>
+            <div class="schedule-input">
+              <label for="scheduleDate">DATE</label>
+              <input type="date" id="scheduleDate">
+            </div>
+
+            <div class="schedule-input">
+              <label for="scheduleTime">TIME</label>
+              <input type="time" id="scheduleTime">
+            </div>
+          </div>
+        </div>
+
+        <!-- PAYMENT -->
+        <div class="booking-card payment-section">
+          <div class="section-heading">
+            <div>
+              <span class="step-label">STEP 04</span>
+              <h2>Payment method</h2>
+            </div>
+          </div>
+
+          <div class="payment-options">
+
+            <label class="payment-option active">
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="cash"
+                checked
+              >
+              <span class="payment-icon">💵</span>
+              <span>
+                <strong>Cash</strong>
+                <small>Pay after your ride</small>
+              </span>
+            </label>
+
+            <label class="payment-option">
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="online"
+              >
+              <span class="payment-icon">📱</span>
+              <span>
+                <strong>Online</strong>
+                <small>Digital payment</small>
+              </span>
+            </label>
+
+          </div>
         </div>
 
       </section>
 
-      <!-- BOOKING SUMMARY -->
+      <!-- RIGHT: SUMMARY -->
       <aside class="booking-summary">
 
-        <div class="summary-top">
-          <span class="step-label">YOUR BOOKING</span>
-          <h2>Ride Summary</h2>
-          <p>Review your trip details before booking.</p>
-        </div>
+        <div class="summary-card">
 
-        <div class="summary-route">
+          <div class="summary-heading">
+            <span class="step-label">YOUR BOOKING</span>
+            <h2>Ride summary</h2>
+          </div>
 
-          <div class="summary-point">
-            <span class="summary-dot pickup-dot"></span>
+          <div class="summary-route">
 
+            <div class="summary-route-point">
+              <span class="summary-dot pickup-dot"></span>
+              <div>
+                <small>PICKUP</small>
+                <p id="summaryPickup">Not selected</p>
+              </div>
+            </div>
+
+            <div class="summary-route-line"></div>
+
+            <div class="summary-route-point">
+              <span class="summary-dot drop-dot"></span>
+              <div>
+                <small>DROP</small>
+                <p id="summaryDestination">Not selected</p>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="summary-vehicle">
+            <span id="summaryVehicleIcon">🏍️</span>
             <div>
-              <small>Pickup</small>
-              <strong id="summaryPickup">Not selected</strong>
+              <strong id="summaryVehicle">Bike</strong>
+              <small id="summaryVehicleInfo">Quick & affordable</small>
             </div>
           </div>
 
-          <div class="summary-line"></div>
-
-          <div class="summary-point">
-            <span class="summary-dot destination-dot"></span>
+          <div class="summary-details">
+            <div>
+              <span>Distance</span>
+              <strong id="summaryDistance">—</strong>
+            </div>
 
             <div>
-              <small>Destination</small>
-              <strong id="summaryDestination">Not selected</strong>
+              <span>Estimated duration</span>
+              <strong id="summaryDuration">—</strong>
             </div>
           </div>
 
-        </div>
-
-        <div class="summary-divider"></div>
-
-        <div class="summary-vehicle">
-          <span class="summary-vehicle-icon" id="summaryVehicleIcon">🏍️</span>
-
-          <div>
-            <strong id="summaryVehicle">Bike</strong>
-            <small id="summaryVehicleInfo">Quick & affordable</small>
-          </div>
-        </div>
-
-        <div class="fare-details">
-
-          <div>
-            <span>Estimated Distance</span>
-            <strong id="summaryDistance">-- km</strong>
+          <div class="summary-total">
+            <span>Estimated fare</span>
+            <strong id="summaryFare">—</strong>
           </div>
 
-          <div>
-            <span>Estimated Duration</span>
-            <strong id="summaryDuration">-- min</strong>
+          <div class="summary-grand-total">
+            <span>Total amount</span>
+            <strong id="totalFare">—</strong>
           </div>
 
-          <div>
-            <span>Ride Fare</span>
-            <strong id="summaryFare">₹ --</strong>
-          </div>
+          <button
+            type="button"
+            id="bookRideButton"
+            class="book-ride-button"
+          >
+            Confirm & Book Ride <span>→</span>
+          </button>
+
+          <p class="summary-note">
+            Final fare is calculated using actual road distance.
+          </p>
 
         </div>
-
-        <div class="total-fare">
-          <span>Estimated Total</span>
-          <strong id="totalFare">₹ --</strong>
-        </div>
-
-        <button
-          type="button"
-          class="book-button"
-          id="bookRideButton"
-        >
-          Confirm & Book Ride
-          <span>→</span>
-        </button>
-
-        <p class="booking-note">
-          🔒 Your booking details are protected.
-        </p>
 
       </aside>
 
@@ -365,122 +360,65 @@
 
   <!-- DESTINATION MAP MODAL -->
   <div
-    class="map-picker-modal"
     id="destinationMapModal"
+    class="map-picker-modal"
     hidden
     aria-hidden="true"
   >
 
     <div
-      class="map-picker-backdrop"
       id="closeMapBackdrop"
+      class="map-modal-backdrop"
     ></div>
 
-    <section
-      class="map-picker-dialog"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="mapPickerTitle"
-    >
+    <div class="map-modal-dialog">
 
-      <!-- MAP HEADER -->
-      <div class="map-picker-header">
-
+      <div class="map-modal-header">
         <div>
-          <span class="step-label">CHOOSE DESTINATION</span>
-          <h2 id="mapPickerTitle">Select Drop Location</h2>
-          <p>Tap the map to place your destination pin.</p>
+          <span class="step-label">DESTINATION</span>
+          <h2>Select drop location</h2>
+          <p>Tap anywhere on the map to choose your destination.</p>
         </div>
 
         <button
           type="button"
-          class="map-close-button"
           id="closeDestinationMap"
+          class="map-close-button"
           aria-label="Close map"
-        >
-          ×
-        </button>
-
+        >×</button>
       </div>
 
-      <!-- MAP -->
       <div
         id="destinationMap"
         class="destination-map"
-        role="application"
-        aria-label="Select your destination on the map"
       ></div>
 
-      <!-- MAP FOOTER -->
-      <div class="map-picker-footer">
+      <div class="map-modal-footer">
 
-        <p id="mapSelectedLocation" aria-live="polite">
+        <p id="mapSelectedLocation">
           📍 Tap anywhere on the map to select your destination.
         </p>
 
-        <div class="map-picker-actions">
+        <div class="map-modal-actions">
 
           <button
             type="button"
-            class="map-cancel-button"
             id="cancelDestinationMap"
-          >
-            Cancel
-          </button>
+            class="map-cancel-button"
+          >Cancel</button>
 
           <button
             type="button"
-            class="map-confirm-button"
             id="confirmDestinationMap"
+            class="map-confirm-button"
             disabled
-          >
-            Confirm Destination
-          </button>
+          >Confirm Destination</button>
 
         </div>
-
       </div>
 
-    </section>
+    </div>
   </div>
-
-  <!-- SAFETY SECTION -->
-  <section class="safety-section" id="safety">
-
-    <div>
-      <span class="step-label">TRAVEL WITH CONFIDENCE</span>
-      <h2>Your Safety Matters.</h2>
-      <p>
-        Ride verification, emergency assistance and trip tracking.
-      </p>
-    </div>
-
-    <div class="safety-features">
-      <span>🛡️ Verified Drivers</span>
-      <span>🆘 Emergency Support</span>
-      <span>📍 Trip Tracking</span>
-    </div>
-
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="booking-footer">
-    <p>© 2026 CHARDHO GO+. All rights reserved.</p>
-    <a href="../index.html">Back to Home</a>
-  </footer>
-
-  <!-- SUPABASE -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- LEAFLET MAP LIBRARY -->
-  <script
-    src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"
-    crossorigin="anonymous"
-    referrerpolicy="no-referrer"
-  ></script>
-
-  <!-- BOOKING JAVASCRIPT -->
-  <script src="booking.js?v=mapdestination2"></script>
 
 </body>
 </html>
