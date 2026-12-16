@@ -1,7 +1,8 @@
+
 /* ==========================================
    CHARDHO GO+ | BOOKING.JS
    Rider Booking - Supabase Integration
-   Actual Road Distance + Dynamic Fare
+   Geoapify Road Distance + Dynamic Fare
 ========================================== */
 
 (() => {
@@ -9,32 +10,67 @@
 
   // 1. SUPABASE CONNECTION
   const SUPABASE_URL = "https://rrasauysnqgkktdctdrb.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_yV_98zoGmCj51BebHYGDVg_27ot9XHX";
-  
+  const SUPABASE_ANON_KEY =
+    "sb_publishable_yV_98zoGmCj51BebHYGDVg_27ot9XHX";
+
+  if (!window.supabase?.createClient) {
+    console.error("Supabase JS library is not loaded.");
+    alert("Unable to connect to booking service. Please refresh.");
+    return;
+  }
+
   const client = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY
   );
 
   // 2. ELEMENTS
-  const pickupInput = document.getElementById("pickupLocation");
-  const destinationInput = document.getElementById("destinationLocation");
-  const currentLocationBtn = document.getElementById("useCurrentLocation");
-  const bookButton = document.getElementById("bookRideButton");
+  const $ = (id) => document.getElementById(id);
 
-  const summaryPickup = document.getElementById("summaryPickup");
-  const summaryDestination = document.getElementById("summaryDestination");
-  const summaryVehicle = document.getElementById("summaryVehicle");
-  const summaryVehicleIcon = document.getElementById("summaryVehicleIcon");
-  const summaryVehicleInfo = document.getElementById("summaryVehicleInfo");
-  const summaryDistance = document.getElementById("summaryDistance");
-  const summaryDuration = document.getElementById("summaryDuration");
-  const summaryFare = document.getElementById("summaryFare");
-  const totalFare = document.getElementById("totalFare");
+  const pickupInput = $("pickupLocation");
+  const destinationInput = $("destinationLocation");
+  const currentLocationBtn = $("useCurrentLocation");
+  const bookButton = $("bookRideButton");
 
-  const scheduleFields = document.getElementById("scheduleFields");
-  const scheduleDate = document.getElementById("scheduleDate");
-  const scheduleTime = document.getElementById("scheduleTime");
+  const summaryPickup = $("summaryPickup");
+  const summaryDestination = $("summaryDestination");
+  const summaryVehicle = $("summaryVehicle");
+  const summaryVehicleIcon = $("summaryVehicleIcon");
+  const summaryVehicleInfo = $("summaryVehicleInfo");
+  const summaryDistance = $("summaryDistance");
+  const summaryDuration = $("summaryDuration");
+  const summaryFare = $("summaryFare");
+  const totalFare = $("totalFare");
+
+  const scheduleFields = $("scheduleFields");
+  const scheduleDate = $("scheduleDate");
+  const scheduleTime = $("scheduleTime");
+
+  const requiredElements = {
+    pickupInput,
+    destinationInput,
+    currentLocationBtn,
+    bookButton,
+    summaryPickup,
+    summaryDestination,
+    summaryVehicle,
+    summaryVehicleIcon,
+    summaryVehicleInfo,
+    summaryDistance,
+    summaryDuration,
+    summaryFare,
+    totalFare,
+    scheduleFields,
+    scheduleDate,
+    scheduleTime
+  };
+
+  for (const [name, element] of Object.entries(requiredElements)) {
+    if (!element) {
+      console.error("Booking page missing element:", name);
+      return;
+    }
+  }
 
   // 3. VEHICLE DETAILS
   const vehicles = {
@@ -44,21 +80,18 @@
       info: "Quick & affordable",
       rate: 9
     },
-
     auto: {
       name: "Auto",
       icon: "🛺",
       info: "Comfortable ride",
       rate: 16
     },
-
     mini: {
       name: "Mini Cab",
       icon: "🚗",
       info: "Everyday travel",
       rate: 12
     },
-
     sedan: {
       name: "Sedan",
       icon: "🚘",
@@ -79,13 +112,11 @@
   let routeRequestId = 0;
   let routeDebounce = null;
   let routeIsLoading = false;
-
   let bookingInProgress = false;
 
   // 5. MESSAGE DISPLAY
   function showMessage(message, type = "info") {
-
-    let box = document.getElementById("bookingMessage");
+    let box = $("bookingMessage");
 
     if (!box) {
       box = document.createElement("div");
@@ -115,17 +146,13 @@
 
   // 6. AUTHENTICATION
   async function checkLogin() {
-
     const { data, error } = await client.auth.getSession();
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     currentUser = data.session?.user || null;
 
     if (!currentUser) {
-
       showMessage(
         "Please login as a rider before booking.",
         "error"
@@ -133,32 +160,58 @@
 
       bookButton.disabled = true;
       bookButton.textContent = "Login Required";
-
       return false;
     }
 
+    bookButton.disabled = false;
     return true;
   }
 
   // 7. ROUTE HELPERS
   function currentRouteKey() {
-
-    return `${pickupInput.value.trim().toLowerCase()}|${destinationInput.value.trim().toLowerCase()}`;
-
+    return (
+      `${pickupInput.value.trim().toLowerCase()}|` +
+      `${destinationInput.value.trim().toLowerCase()}`
+    );
   }
 
   function clearRoute() {
-
     routeForLocations = "";
     estimatedDistance = 0;
     estimatedDuration = 0;
     estimatedFare = 0;
-
   }
 
-  // 8. CALCULATE ACTUAL ROAD DISTANCE
-  async function calculateRoute() {
+  // 8. EDGE FUNCTION ERROR READER
+  async function getFunctionErrorMessage(error) {
+    if (error?.context) {
+      try {
+        const responseData = await error.context.json();
 
+        console.error(
+          "DISTANCE FUNCTION RESPONSE:",
+          responseData
+        );
+
+        if (responseData?.error) {
+          return responseData.error;
+        }
+      } catch (readError) {
+        console.error(
+          "Could not read function error response:",
+          readError
+        );
+      }
+    }
+
+    console.error("DISTANCE FUNCTION ERROR:", error);
+
+    return error?.message ||
+      "Unable to calculate road distance.";
+  }
+
+  // 9. CALCULATE ACTUAL ROAD DISTANCE
+  async function calculateRoute() {
     const pickup = pickupInput.value.trim();
     const destination = destinationInput.value.trim();
 
@@ -181,22 +234,23 @@
     updateSummary();
 
     try {
-
       const { data, error } = await client.functions.invoke(
         "calculate-distance",
         {
           body: {
-            pickup: pickup,
-            destination: destination
+            pickup,
+            destination
           }
         }
       );
 
       if (error) {
-        throw error;
+        throw new Error(
+          await getFunctionErrorMessage(error)
+        );
       }
 
-      // Ignore old responses
+      // Ignore outdated route responses
       if (
         requestId !== routeRequestId ||
         requestedKey !== currentRouteKey()
@@ -206,7 +260,8 @@
 
       if (!data || data.success !== true) {
         throw new Error(
-          data?.error || "Unable to calculate road distance."
+          data?.error ||
+          "Unable to calculate actual road distance."
         );
       }
 
@@ -226,31 +281,23 @@
 
       estimatedDistance = distance;
       estimatedDuration = Math.round(duration);
-
       routeForLocations = requestedKey;
 
       return true;
 
     } finally {
-
       if (requestId === routeRequestId) {
-
         routeIsLoading = false;
         updateSummary();
-
       }
-
     }
   }
 
-  // 9. AUTOMATIC ROUTE CALCULATION
+  // 10. AUTOMATIC ROUTE CALCULATION
   function scheduleRouteCalculation() {
-
     clearTimeout(routeDebounce);
 
-    // Cancel older route requests
     ++routeRequestId;
-
     routeIsLoading = false;
 
     clearRoute();
@@ -269,38 +316,26 @@
     }
 
     routeDebounce = setTimeout(async () => {
-
       try {
-
         await calculateRoute();
-
       } catch (error) {
-
-        console.error(
-          "ROUTE CALCULATION ERROR:",
-          error
-        );
+        console.error("ROUTE CALCULATION ERROR:", error);
 
         showMessage(
-          error.message || "Unable to calculate route distance.",
+          error.message ||
+          "Unable to calculate route distance.",
           "error"
         );
-
       }
-
     }, 1200);
-
   }
 
-  // 10. UPDATE SUMMARY AND FARE
+  // 11. UPDATE SUMMARY AND FARE
   function updateSummary() {
-
     const pickup = pickupInput.value.trim();
     const destination = destinationInput.value.trim();
 
-    summaryPickup.textContent =
-      pickup || "Not selected";
-
+    summaryPickup.textContent = pickup || "Not selected";
     summaryDestination.textContent =
       destination || "Not selected";
 
@@ -310,22 +345,21 @@
     summaryVehicleIcon.textContent = vehicle.icon;
     summaryVehicleInfo.textContent = vehicle.info;
 
-    if (routeIsLoading) {
+    const fareElements = {
+      bike: $("bikeFare"),
+      auto: $("autoFare"),
+      mini: $("miniFare"),
+      sedan: $("sedanFare")
+    };
 
+    if (routeIsLoading) {
       summaryDistance.textContent = "Calculating...";
       summaryDuration.textContent = "—";
       summaryFare.textContent = "Calculating...";
       totalFare.textContent = "Calculating...";
 
-      [
-        "bikeFare",
-        "autoFare",
-        "miniFare",
-        "sedanFare"
-      ].forEach(id => {
-
-        document.getElementById(id).textContent = "…";
-
+      Object.values(fareElements).forEach((element) => {
+        if (element) element.textContent = "…";
       });
 
       return;
@@ -336,7 +370,6 @@
       estimatedDistance <= 0 ||
       routeForLocations !== currentRouteKey()
     ) {
-
       estimatedFare = 0;
 
       summaryDistance.textContent = "—";
@@ -344,27 +377,19 @@
       summaryFare.textContent = "—";
       totalFare.textContent = "—";
 
-      [
-        "bikeFare",
-        "autoFare",
-        "miniFare",
-        "sedanFare"
-      ].forEach(id => {
-
-        document.getElementById(id).textContent = "—";
-
+      Object.values(fareElements).forEach((element) => {
+        if (element) element.textContent = "—";
       });
 
       return;
     }
 
-    // Selected vehicle fare
     estimatedFare = Math.round(
       estimatedDistance * vehicle.rate
     );
 
     summaryDistance.textContent =
-      estimatedDistance.toFixed(1) + " km";
+      estimatedDistance.toFixed(2) + " km";
 
     summaryDuration.textContent =
       estimatedDuration + " min";
@@ -375,51 +400,38 @@
     totalFare.textContent =
       "₹ " + estimatedFare;
 
-    // All vehicle fares
-    document.getElementById("bikeFare").textContent =
-      "₹ " + Math.round(
-        estimatedDistance * vehicles.bike.rate
-      );
-
-    document.getElementById("autoFare").textContent =
-      "₹ " + Math.round(
-        estimatedDistance * vehicles.auto.rate
-      );
-
-    document.getElementById("miniFare").textContent =
-      "₹ " + Math.round(
-        estimatedDistance * vehicles.mini.rate
-      );
-
-    document.getElementById("sedanFare").textContent =
-      "₹ " + Math.round(
-        estimatedDistance * vehicles.sedan.rate
-      );
-
+    for (const [key, element] of Object.entries(fareElements)) {
+      if (element) {
+        element.textContent =
+          "₹ " + Math.round(
+            estimatedDistance * vehicles[key].rate
+          );
+      }
+    }
   }
 
-  // 11. VEHICLE SELECTION
-  document.querySelectorAll(".vehicle-card").forEach(card => {
-
+  // 12. VEHICLE SELECTION
+  document.querySelectorAll(".vehicle-card").forEach((card) => {
     card.addEventListener("click", () => {
+      const vehicleKey = card.dataset.vehicle;
 
-      document.querySelectorAll(".vehicle-card").forEach(item => {
+      if (!vehicles[vehicleKey]) {
+        console.warn("Unknown vehicle:", vehicleKey);
+        return;
+      }
 
+      document.querySelectorAll(".vehicle-card").forEach((item) => {
         item.classList.remove("active");
-
       });
 
       card.classList.add("active");
-
-      selectedVehicle = card.dataset.vehicle;
+      selectedVehicle = vehicleKey;
 
       updateSummary();
-
     });
-
   });
 
-  // 12. LOCATION INPUT
+  // 13. LOCATION INPUT
   pickupInput.addEventListener(
     "input",
     scheduleRouteCalculation
@@ -430,16 +442,13 @@
     scheduleRouteCalculation
   );
 
-  // 13. CURRENT LOCATION
+  // 14. CURRENT LOCATION
   currentLocationBtn.addEventListener("click", () => {
-
     if (!navigator.geolocation) {
-
       showMessage(
         "Location is not supported by this browser.",
         "error"
       );
-
       return;
     }
 
@@ -447,9 +456,7 @@
     currentLocationBtn.textContent = "…";
 
     navigator.geolocation.getCurrentPosition(
-
-      position => {
-
+      (position) => {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
 
@@ -465,19 +472,17 @@
         showMessage(
           "Current pickup location detected."
         );
-
       },
 
-      error => {
-
+      (error) => {
         currentLocationBtn.disabled = false;
         currentLocationBtn.textContent = "◎";
 
         showMessage(
-          error.message || "Unable to get your location.",
+          error.message ||
+          "Unable to get your location.",
           "error"
         );
-
       },
 
       {
@@ -485,54 +490,39 @@
         timeout: 15000,
         maximumAge: 0
       }
-
     );
-
   });
 
-  // 14. RIDE TIME
+  // 15. RIDE TIME
   document.querySelectorAll(
     'input[name="rideTime"]'
-  ).forEach(input => {
-
+  ).forEach((input) => {
     input.addEventListener("change", () => {
-
-      document.querySelectorAll(".time-option").forEach(option => {
-
+      document.querySelectorAll(".time-option").forEach((option) => {
         option.classList.remove("active");
-
       });
 
-      input.closest(".time-option").classList.add("active");
+      input.closest(".time-option")?.classList.add("active");
 
       const scheduled = input.value === "schedule";
-
       scheduleFields.hidden = !scheduled;
-
     });
-
   });
 
-  // 15. PAYMENT SELECTION
+  // 16. PAYMENT SELECTION
   document.querySelectorAll(
     'input[name="paymentMethod"]'
-  ).forEach(input => {
-
+  ).forEach((input) => {
     input.addEventListener("change", () => {
-
-      document.querySelectorAll(".payment-option").forEach(option => {
-
+      document.querySelectorAll(".payment-option").forEach((option) => {
         option.classList.remove("active");
-
       });
 
-      input.closest(".payment-option").classList.add("active");
-
+      input.closest(".payment-option")?.classList.add("active");
     });
-
   });
 
-  // 16. DATE VALIDATION
+  // 17. DATE VALIDATION
   const today = new Date();
 
   const localToday = [
@@ -543,18 +533,15 @@
 
   scheduleDate.min = localToday;
 
-  // 17. BOOK RIDE
+  // 18. BOOK RIDE
   async function bookRide() {
-
     if (bookingInProgress) return;
 
+    bookingInProgress = true;
+    bookButton.disabled = true;
+    bookButton.textContent = "Booking...";
+
     try {
-
-      bookingInProgress = true;
-
-      bookButton.disabled = true;
-      bookButton.textContent = "Booking...";
-
       const loggedIn = await checkLogin();
 
       if (!loggedIn) return;
@@ -563,19 +550,15 @@
       const destination = destinationInput.value.trim();
 
       if (!pickup || !destination) {
-
         throw new Error(
           "Please enter pickup and drop locations."
         );
-
       }
 
       if (pickup.toLowerCase() === destination.toLowerCase()) {
-
         throw new Error(
           "Pickup and drop locations cannot be the same."
         );
-
       }
 
       const rideTime = document.querySelector(
@@ -587,47 +570,43 @@
       )?.value;
 
       if (!rideTime || !paymentMethod) {
-
         throw new Error(
           "Please select ride time and payment method."
         );
-
       }
 
       let scheduledAt = null;
 
       if (rideTime === "schedule") {
-
         if (!scheduleDate.value || !scheduleTime.value) {
-
           throw new Error(
             "Please select schedule date and time."
           );
-
         }
 
-        scheduledAt = new Date(
+        const scheduledDateTime = new Date(
           `${scheduleDate.value}T${scheduleTime.value}`
-        ).toISOString();
+        );
 
-        if (new Date(scheduledAt) <= new Date()) {
-
+        if (
+          Number.isNaN(scheduledDateTime.getTime()) ||
+          scheduledDateTime <= new Date()
+        ) {
           throw new Error(
             "Please select a future date and time."
           );
-
         }
 
+        scheduledAt = scheduledDateTime.toISOString();
       }
 
-      // Calculate route before booking
+      // Make sure route is current and valid
       clearTimeout(routeDebounce);
 
       if (
         routeForLocations !== currentRouteKey() ||
         estimatedDistance <= 0
       ) {
-
         showMessage(
           "Calculating actual road distance..."
         );
@@ -636,66 +615,58 @@
 
         if (
           !routeReady ||
-          routeForLocations !== currentRouteKey()
+          routeForLocations !== currentRouteKey() ||
+          estimatedDistance <= 0
         ) {
-
           throw new Error(
             "Could not confirm the route. Please check the locations and try again."
           );
-
         }
-
       }
 
-      // Refresh session
+      // Refresh authenticated user session
       const {
         data: sessionData,
         error: sessionError
       } = await client.auth.getSession();
 
-      if (sessionError) {
-        throw sessionError;
-      }
+      if (sessionError) throw sessionError;
 
       const user = sessionData.session?.user;
 
       if (!user) {
-
         throw new Error(
           "Your login session expired. Please login again."
         );
-
       }
 
-      // Calculate final fare
-      estimatedFare = Math.round(
-        estimatedDistance * vehicles[selectedVehicle].rate
+      currentUser = user;
+
+      // Final fare calculation
+      const distanceToSave = Number(
+        estimatedDistance.toFixed(2)
+      );
+
+      const finalFare = Math.round(
+        distanceToSave * vehicles[selectedVehicle].rate
       );
 
       // Booking data
       const bookingData = {
-
         customer_id: user.id,
-
         pickup_location: pickup,
-
         drop_location: destination,
-
         vehicle_type: selectedVehicle,
-
-        distance_km: estimatedDistance,
-
-        estimated_fare: estimatedFare,
-
+        distance_km: distanceToSave,
+        estimated_fare: finalFare,
         ride_time: rideTime,
-
         scheduled_at: scheduledAt,
-
         payment_method: paymentMethod
-
       };
 
-      // Insert into Supabase
+      console.log("BOOKING DATA:", bookingData);
+
+      // Save booking in Supabase
       const {
         data,
         error
@@ -706,92 +677,75 @@
         .single();
 
       if (error) {
+        console.error("SUPABASE BOOKING INSERT ERROR:", error);
         throw error;
+      }
+
+      if (!data?.id) {
+        throw new Error(
+          "Booking was saved but no booking ID was returned."
+        );
       }
 
       showMessage(
         "Ride booked successfully! Booking ID: " + data.id
       );
 
-      bookButton.textContent =
-        "Booking Successful ✓";
+      bookButton.textContent = "Booking Successful ✓";
 
-      // Redirect to tracking page
       const params = new URLSearchParams({
         booking_id: data.id
       });
 
       setTimeout(() => {
-
         window.location.href =
           `../rider-ride-tracking.html?${params.toString()}`;
-
       }, 1800);
 
     } catch (error) {
-
-      console.error(
-        "BOOKING ERROR:",
-        error
-      );
+      console.error("BOOKING ERROR:", error);
 
       showMessage(
-        error.message || "Unable to book your ride. Please try again.",
+        error.message ||
+        "Unable to book your ride. Please try again.",
         "error"
       );
 
       bookButton.disabled = false;
-
       bookButton.innerHTML =
         'Confirm & Book Ride <span>→</span>';
 
     } finally {
-
       bookingInProgress = false;
-
     }
-
   }
 
-  bookButton.addEventListener(
-    "click",
-    bookRide
-  );
+  bookButton.addEventListener("click", bookRide);
 
-  // 18. INITIALIZE
+  // 19. INITIALIZE
   async function init() {
-
     try {
-
       updateSummary();
 
       const loggedIn = await checkLogin();
 
       if (!loggedIn) return;
 
-      console.log(
-        "CHARDHO GO+ BOOKING READY"
-      );
-
-      console.log(
-        "RIDER ID:",
-        currentUser.id
-      );
+      console.log("CHARDHO GO+ BOOKING READY");
+      console.log("RIDER ID:", currentUser.id);
 
     } catch (error) {
-
       console.error(
         "BOOKING INITIALIZATION ERROR:",
         error
       );
 
       showMessage(
-        error.message,
+        error.message ||
+        "Unable to initialize booking.",
         "error"
       );
-
     }
-
   }
 
   init();
