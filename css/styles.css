@@ -1033,3 +1033,63 @@ dialog::backdrop { background: rgba(15, 27, 61, .6); }
     justify-content: center;
   }
 }
+/* CHARDHO GO+ Vehicle Animation */
+
+.vehicle-showcase {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.hero-vehicle {
+  position: absolute;
+  width: 85%;
+  max-width: 430px;
+  height: 85%;
+  object-fit: contain;
+  opacity: 0;
+  transform: translateX(-100px);
+  animation: vehicleSequence 9s infinite;
+}
+
+.hero-vehicle.bike {
+  animation-delay: 0s;
+}
+
+.hero-vehicle.car {
+  animation-delay: 3s;
+}
+
+.hero-vehicle.auto {
+  animation-delay: 6s;
+}
+
+@keyframes vehicleSequence {
+  0% {
+    opacity: 0;
+    transform: translateX(-100px);
+  }
+  10%, 25% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  33% {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-vehicle {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
