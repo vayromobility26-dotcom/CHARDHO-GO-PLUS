@@ -78,6 +78,7 @@
 
         pendingPickup = { lat: latitude, lng: longitude };
         window.currentGpsPickup = pendingPickup;
+        localStorage.setItem("chardhoSavedGpsPickup", JSON.stringify(pendingPickup));
         pickupLabel.textContent = `GPS coordinates: ${coordinatesLabel(pendingPickup)}`;
         preview.hidden = false;
         addressNote.hidden = false;
@@ -113,12 +114,62 @@
   });
 
   window.beginGpsSetup = function () {
-    pendingPickup = null;
-    clearPickup();
-    requestButton.textContent = "Enable my location";
-    setStatus("Allow location access in your browser to continue.", "info");
-    showPermissionScreen();
-  };
+  // Check whether a GPS location was saved earlier
+  let savedPickup = null;
+
+  try {
+    savedPickup = JSON.parse(
+      localStorage.getItem("chardhoSavedGpsPickup") || "null"
+    );
+  } catch (e) {
+    savedPickup = null;
+  }
+
+  // If saved coordinates are valid, skip the GPS setup screen
+  if (
+    savedPickup &&
+    Number.isFinite(savedPickup.lat) &&
+    Number.isFinite(savedPickup.lng) &&
+    savedPickup.lat >= -90 &&
+    savedPickup.lat <= 90 &&
+    savedPickup.lng >= -180 &&
+    savedPickup.lng <= 180
+  ) {
+    pendingPickup = savedPickup;
+    window.currentGpsPickup = savedPickup;
+
+    if (typeof window.setGpsPickup === "function") {
+      window.setGpsPickup(savedPickup);
+    }
+
+    screen.hidden = true;
+    screen.setAttribute("aria-hidden", "true");
+    root.dataset.demoAuth = "signed-in";
+
+    const sidebarLocation = document.getElementById("sidebarLocation");
+    if (sidebarLocation) {
+      sidebarLocation.textContent =
+        `GPS: ${coordinatesLabel(savedPickup)}`;
+    }
+
+    if (typeof window.setProfileSidebarOpen === "function") {
+      window.setProfileSidebarOpen(true);
+    }
+
+    if (typeof window.refreshBookingEstimate === "function") {
+      window.refreshBookingEstimate();
+    }
+
+    return;
+  }
+
+  // No saved location: show the GPS setup screen
+  pendingPickup = null;
+  clearPickup();
+  requestButton.textContent = "Enable my location";
+  setStatus("Allow location access in your browser to continue.", "info");
+  showPermissionScreen();
+};
 
   window.resetGpsLocation = function () {
     clearPickup();
