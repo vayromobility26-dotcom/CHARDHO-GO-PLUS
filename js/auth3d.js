@@ -157,60 +157,6 @@
   });
 
   // -----------------------------------------
-  // 3D GOLD AND GREEN ORBIT RINGS
-  // -----------------------------------------
-
-  const orbitGroup = new THREE.Group();
-  scene.add(orbitGroup);
-
-  const orbitSettings = [
-    {
-      radius: 3.3,
-      color: 0xffb30f,
-      opacity: 0.30,
-      rotation: 0.35
-    },
-    {
-      radius: 4.6,
-      color: 0x3e8cff,
-      opacity: 0.19,
-      rotation: -0.45
-    },
-    {
-      radius: 5.8,
-      color: 0x1fce91,
-      opacity: 0.14,
-      rotation: 0.65
-    }
-  ];
-
-  const orbitMeshes = [];
-
-  orbitSettings.forEach((item, index) => {
-    const geometry = new THREE.TorusGeometry(
-      item.radius,
-      0.012,
-      8,
-      160
-    );
-
-    const material = new THREE.MeshBasicMaterial({
-      color: item.color,
-      transparent: true,
-      opacity: item.opacity
-    });
-
-    const ring = new THREE.Mesh(geometry, material);
-
-    ring.rotation.x = 0.75 + index * 0.25;
-    ring.rotation.y = item.rotation;
-    ring.position.z = -4 - index * 0.5;
-
-    orbitGroup.add(ring);
-    orbitMeshes.push(ring);
-  });
-
-  // -----------------------------------------
   // STAR PARTICLES
   // -----------------------------------------
 
@@ -405,16 +351,6 @@
         mesh.rotation.z =
           Math.sin(time * 0.3 + data.phase) * 0.035;
       });
-
-      // Orbit movement
-      orbitMeshes.forEach((ring, index) => {
-        ring.rotation.z =
-          time * (0.025 + index * 0.012);
-
-        ring.rotation.x =
-          0.7 + Math.sin(time * 0.2 + index) * 0.08;
-      });
-
       // Star movement
       const positions = starGeometry.attributes.position.array;
 

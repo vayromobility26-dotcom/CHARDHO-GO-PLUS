@@ -595,3 +595,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
     animation: none !important;
   }
 }
+.auth-orbit,
+.auth-route {
+  display: none !important;
+}
